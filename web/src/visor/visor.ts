@@ -40,8 +40,8 @@ const FOTOS_RES: Record<string, Foto> = {
   'terraza@gris': { ...F['terraza@gris'], nombre: 'Terraza al aire libre' },
   'bano_acc@gris': { ...F['bano_acc@gris'], nombre: 'Baño accesible para huéspedes o usuarios' },
   'comedor@amarilla': { ...F['comedor@amarilla'], nombre: 'Comedor y TV', despues: 'comedor' },
-  // 14-11-2026: la propietaria pidió sala de estar privada, no aparatos de ejercicio: sin la foto "así quedará" vieja
-  'terapia@amarilla': { ...F['terapia@amarilla'], nombre: 'Terapia con familiares', despues: null },
+  // 14-11-2026: la propietaria pidió sala de estar privada, no aparatos de ejercicio; 28-11: foto "así quedará" nueva con sofá y sillones
+  'terapia@amarilla': { ...F['terapia@amarilla'], nombre: 'Terapia con familiares', despues: 'terapia' },
   'parqueo_casa': { nombre: 'Parqueo de grava de la casa', antes: 'parqueo-casa', despues: null },
 };
 const MOVIL = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || window.innerWidth < 820;

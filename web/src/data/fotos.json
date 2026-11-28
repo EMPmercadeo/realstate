@@ -7,7 +7,7 @@
   "bano_acc@gris": { "nombre": "Baño accesible", "antes": "bano-accesible", "despues": "bano-accesible" },
   "recepcion@amarilla": { "nombre": "Recepción", "antes": "recepcion", "despues": "recepcion" },
   "comedor@amarilla": { "nombre": "Comedor y sala de familiares", "antes": "comedor", "despues": null },
-  "terapia@amarilla": { "nombre": "Sala de terapia", "antes": "terapia", "despues": null },
+  "terapia@amarilla": { "nombre": "Terapia con familiares", "antes": "terapia", "despues": "terapia" },
   "cto1@amarilla": { "nombre": "Cuarto privado VIP", "antes": "cuarto-vip", "despues": null },
   "gazebo": { "nombre": "Gazebo · área de juegos", "antes": "gazebo", "despues": null },
   "piscina": { "nombre": "Terapia acuática", "antes": "terapia-acuatica", "despues": null }
