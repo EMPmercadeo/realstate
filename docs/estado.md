@@ -1,4 +1,23 @@
-# Estado del proyecto (29-10-2026, mañana; al día 09-11-2026)
+# Estado del proyecto (29-10-2026, mañana; al día 28-11-2026)
+
+## 28-11-2026 — cierre: terapia, navegación simple, blog de 7.700 artículos y video
+Plan y detalle: `docs/plan-fases-2026-11.md`.
+- **Terapia con familiares** = sala de estar privada (nota de voz de la propietaria del 14-11): `blender/amueblado.py`,
+  `acabados.py` (sin espejo), `vistas_interiores.py` y `panoramas.py` (cámaras nuevas). Render y 360° nuevos, GLB
+  reexportados (`residencia.glb`, `residencia-exterior.glb`), textos. Se borró `fotos-despues/terapia.jpg` (aparatos).
+- **/recorrido**: migas (Vista general › edificio › planta › espacio), etiquetas "Casa amarilla · entrar" /
+  "Edificio gris · entrar", barra de abajo con "Recorrido guiado", paradas, Espacios y Planos; sin el bloque de
+  modos, sin panel de niveles ni botones de nombres/pantalla completa; "Salir de caminar"; giro lento en la vista
+  general; pivote limitado al terreno. Bruma marfil alrededor de la propiedad (`BRUMA` en `visor/realismo.ts`).
+  `?video` en la portada: captura cuadro a cuadro sin vaivén ni AO (lo usa `docs/video/capturar.py`).
+- **Blog**: `web/scripts/importar_blog.py` (re-ejecutable) → `src/content/blog/<idioma>/<slug>.md`; rutas
+  `src/pages/blog/[...ruta].astro` y `src/pages/[lang]/blog/[...ruta].astro`; componentes `BlogLista.astro` y
+  `BlogPost.astro`; textos de interfaz en 7 idiomas en `src/data/blog.ts`; imágenes en `public/blog-img/`.
+- **Sitio**: títulos en Fraunces (serif), Blog en el menú, pie con el blog por idioma, formulario con la opción
+  "Recibir novedades" y `?motivo=videollamada|lista|visita`.
+- **Video**: `docs/video/` (scripts y texto para YouTube); el mp4 va en `build/video/` (no se sube a git).
+- `build/bloqueo/bloqueo.blend` regenerado con bpy 5.2.5 (mismo modelo, con la terapia nueva).
+
 
 ## 09-11-2026 — navegación nueva y dominio
 - **Dominio:** `realstatepanama.com` (apex) y `www` (redirige al apex) agregados al proyecto `residencia-altos`

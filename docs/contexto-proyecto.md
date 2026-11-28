@@ -67,7 +67,7 @@ La casa amarilla concentra las áreas comunes, la recepción, el consultorio y l
 | Espacio actual | Uso propuesto | Qué hay que hacer |
 | --- | --- | --- |
 | Entrada principal | Recepción, atendida las 24 horas | Nada |
-| Antiguo laboratorio (salón grande) | Sala de terapia con familiares | Nada |
+| Antiguo laboratorio (salón grande) | Sala de terapia con familiares: **sala de estar privada** (sofá, sillones, mesa de centro) donde el especialista se reúne con la familia y el residente. **Sin máquinas de ejercicio** (nota de voz de la propietaria, 14-11-2026) | Nada |
 | Parte de atrás del área de terapia (mesa de trabajo de profesores) | Área de talleres: pintura, acuarela, costura | Nada |
 | Comedor | Comedor y área de televisión: el área es grande y en la casa amarilla solo hay 4 huéspedes | Nada |
 | Terraza abierta de atrás | Área creativa al aire libre | Nada |
@@ -296,6 +296,7 @@ Ese archivo se armó el 28-10 con la grabación, los croquis y las fotos. Sigue 
 | --- | --- | --- | --- |
 | Grabación de la llamada con la propietaria (`transcripcion-nota-de-voz-2026-10-28.txt`) | 28-10-2026 | 39 min | Distribución de espacios, exteriores, modelo de venta, precio, comisión y costo del 3D |
 | Nota de voz (7:10 p. m.) | 29-10-2026 | 32 s | Consultorio de salud; importancia del familiar en la terapia |
+| Nota de voz de la propietaria (12:28 p. m.) | 14-11-2026 | 46 s | El área de terapia no lleva máquinas de ejercicio: es una sala de estar privada con sofá y sillones para que el especialista se reúna con el familiar y la persona. "Es lo único que vi que habría que cambiar." (`docs/transcripcion-nota-de-voz-2026-11-14.txt`) |
 | Nota de voz (7:18 p. m.) | 29-10-2026 | 16 s | Comedor de la casa amarilla también como área de TV |
 | Nota de voz (7:20 p. m.) | 29-10-2026 | 1 min 16 s | Nueva cuenta: 26 residentes; baño y servicio junto a la biblioteca |
 | Nota de voz (7:23 p. m.) | 29-10-2026 | 3 min 19 s | Personal mínimo; licencias a cargo del comprador |

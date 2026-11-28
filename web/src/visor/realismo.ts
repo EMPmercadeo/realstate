@@ -198,14 +198,20 @@ export function aplicarAlModelo(raiz: THREE.Object3D, tex: Texturas) {
 }
 
 // ---------------------------------------------------------------- terreno con césped
+// bruma alrededor de la propiedad: el césped se funde con el horizonte a partir de r.x metros del centro
+export const BRUMA = { centro: { value: new THREE.Vector2() }, r: { value: new THREE.Vector2(85, 240) }, color: { value: new THREE.Color('#c9d3d6') }, on: { value: 0 } };
 export function materialCesped(tex: Texturas) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
   parchear(mat, 'cesped', (sh) => {
     sh.uniforms.tCes = { value: tex.cesped }; sh.uniforms.tSeco = { value: tex.seco }; sh.uniforms.tTierra = { value: tex.tierra };
     sh.uniforms.uRel = { value: tex.relieve };
+    sh.uniforms.uBC = BRUMA.centro; sh.uniforms.uBR = BRUMA.r; sh.uniforms.uBCol = BRUMA.color; sh.uniforms.uBOn = BRUMA.on;
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform sampler2D tCes, tSeco, tTierra, uRel; float rAlto;`)
+uniform sampler2D tCes, tSeco, tTierra, uRel; float rAlto;
+uniform vec2 uBC, uBR; uniform vec3 uBCol; uniform float uBOn;`)
+      .replace('#include <fog_fragment>', `#include <fog_fragment>
+  if (uBOn > 0.5) { float kb = smoothstep(uBR.x, uBR.y, length(vRWPos.xz - uBC)); gl_FragColor.rgb = mix(gl_FragColor.rgb, uBCol, kb); }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
   {
     vec2 p = vRWPos.xz;
@@ -238,6 +244,12 @@ export function materialCalle(tex: Texturas, tipo: 'asfalto' | 'tierra') {
   const mat = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: tipo === 'asfalto' ? 0.9 : 1, metalness: 0 });
   parchear(mat, 'calle' + tipo, (sh) => {
     sh.uniforms.uRel = { value: tex.relieve };
+    sh.uniforms.uBC = BRUMA.centro; sh.uniforms.uBR = BRUMA.r; sh.uniforms.uBCol = BRUMA.color; sh.uniforms.uBOn = BRUMA.on;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+uniform vec2 uBC, uBR; uniform vec3 uBCol; uniform float uBOn;`)
+      .replace('#include <fog_fragment>', `#include <fog_fragment>
+  if (uBOn > 0.5) { float kb = smoothstep(uBR.x, uBR.y, length(vRWPos.xz - uBC)); gl_FragColor.rgb = mix(gl_FragColor.rgb, uBCol, kb); }`)
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform sampler2D uRel;`)

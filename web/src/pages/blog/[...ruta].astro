@@ -1,0 +1,11 @@
+---
+// Blog en español: /blog/, /blog/p/2/, /blog/tema/<tema>/, /blog/<slug>/
+import BlogLista from '@/components/BlogLista.astro';
+import BlogPost from '@/components/BlogPost.astro';
+import { rutasBlog } from '@/data/blog';
+export async function getStaticPaths() {
+  return rutasBlog('es');
+}
+const p = Astro.props as any;
+---
+{p.tipo === "post" ? <BlogPost l={p.l} post={p.post} /> : <BlogLista l={p.l} cat={p.cat} n={p.n} total={p.total} posts={p.posts} cuenta={p.cuenta} pilares={p.pilares} />}

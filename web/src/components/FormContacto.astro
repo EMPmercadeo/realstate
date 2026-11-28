@@ -20,6 +20,7 @@ const { oscuro = false } = Astro.props;
     <label class="fc-op"><input type="radio" name="interes" value="Recibir el expediente para inversionistas" checked />Recibir el expediente</label>
     <label class="fc-op"><input type="radio" name="interes" value="Agendar una videollamada" />Agendar una videollamada</label>
     <label class="fc-op"><input type="radio" name="interes" value="Visitar la propiedad en David, Chiriquí" />Visitar la propiedad</label>
+    <label class="fc-op"><input type="radio" name="interes" value="Recibir novedades de la residencia (lista de interés)" />Recibir novedades</label>
   </fieldset>
   <label><span class="fc-t">Mensaje <small>(opcional)</small></span><textarea name="mensaje" rows="3"></textarea></label>
   <p class="fc-error" role="alert" hidden>Escribe tu nombre y un correo válido.</p>
@@ -32,7 +33,11 @@ const { oscuro = false } = Astro.props;
 </form>
 
 <script>
+  // los botones del blog llegan con ?motivo=videollamada o ?motivo=lista: se marca esa opción
+  const MOTIVO: Record<string, string> = { videollamada: 'Agendar una videollamada', lista: 'Recibir novedades de la residencia (lista de interés)', visita: 'Visitar la propiedad en David, Chiriquí' };
+  const motivo = MOTIVO[new URLSearchParams(location.search).get('motivo') || ''];
   document.querySelectorAll<HTMLFormElement>('form.fc').forEach((f) => {
+    if (motivo) { const r = f.querySelector<HTMLInputElement>(`input[name=interes][value="${motivo}"]`); if (r) r.checked = true; }
     f.addEventListener('input', () => { f.querySelector<HTMLElement>('.fc-error')!.hidden = true; });
     f.addEventListener('submit', (e) => {
       e.preventDefault();

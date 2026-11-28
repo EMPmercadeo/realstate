@@ -1,0 +1,13 @@
+Nota de voz de WhatsApp, 14-11-2026, 12:28 p. m. (46 s). Habla la propietaria, después de ver las imágenes del sitio.
+Transcripción automática (Whisper small), revisada.
+
+"Ernesto, ahí estaba viendo las imágenes, y donde tú tienes área de terapia, tú pones ahí como que hay máquinas
+para hacer ejercicio y eso, no. Esa área de terapia ahí es lo único que vi raro, que no es lo correcto. Es un área
+que es como si fuera un sofá, una silla, para que si el especialista quiere reunirse con el familiar y con el
+paciente lo puedan hacer allí. Es como un área de estar, pues, pero privada, donde el especialista se reúne con el
+paciente. Es lo único que vi que habría que cambiar."
+
+Aplicado (28-11-2026): blender/amueblado.py (terapia: sofá, dos sillones, mesa de centro, mesita, lámpara de pie y
+planta; sin camilla, barras paralelas, bicicleta ni espejo), render nuevo web/public/avances/int_casa_terapia.jpg,
+360° nuevo de la terapia, textos del sitio; se quitó la foto "así quedará" con aparatos (fotos-despues/terapia.jpg).
+En el sitio se dice "residente" o "persona", nunca "paciente".

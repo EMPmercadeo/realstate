@@ -35,7 +35,7 @@ PANOS = [
     ('acceso@gris', 'Entrada del edificio gris', G, (2.70, 5.75), 1.55, (8.0, 5.7), -0.7),
     ('recepcion@amarilla', 'Recepción 24 h', C, (8.90, 0.75), 1.55, (7.3, 3.2), -0.7),
     ('comedor@amarilla', 'Comedor y TV', C, (5.00, 3.60), 1.55, (4.6, 6.4), -0.7),
-    ('terapia@amarilla', 'Terapia con familiares', C, (10.70, 3.00), 1.55, (12.0, 1.5), -0.7),
+    ('terapia@amarilla', 'Terapia con familiares', C, (10.25, 1.55), 1.55, (12.0, 2.6), -0.7),
     ('suite@amarilla', 'Suite', C, (10.40, 10.20), 1.55, (12.2, 11.0), -0.7),
     ('jardin', 'Jardín interno', G, (-11.6, 7.8), 1.60, (0.0, 8.0), -0.6),
 ]

@@ -15,7 +15,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/(modelo|draco|tex|pano|mini|avances|renders|clips|fotos-antes|fotos-despues|fotos-reales)/(.*)",
+      "source": "/(modelo|draco|tex|pano|mini|avances|renders|clips|fotos-antes|fotos-despues|fotos-reales|blog-img)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     }
   ]

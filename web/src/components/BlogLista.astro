@@ -1,0 +1,134 @@
+---
+// Índice del blog de un idioma (o de un tema), paginado.
+import Base from '@/layouts/Base.astro';
+import { T, IDIOMAS, NOMBRE_IDIOMA, raizBlog, urlLista, urlPost, img, fecha, nombreCat, categoriasDe, cuentaPorIdioma, type Idioma, type Post } from '@/data/blog';
+interface Props { l: Idioma; cat?: string; n: number; total: number; posts: Post[]; cuenta: number; pilares?: Post[] }
+const { l, cat, n, total, posts, cuenta, pilares = [] } = Astro.props;
+const t = T[l];
+const cats = await categoriasDe(l);
+const porIdioma = await cuentaPorIdioma();
+const titulo = cat ? nombreCat(cat, l) : t.titulo;
+const tituloPag = `${titulo}${n > 1 ? ` · ${t.pag} ${n}` : ''} · Residencia Altos de San Cristóbal`;
+const destacado = pilares[0] || null;
+const guias = pilares.slice(1);
+const resto = posts.filter((p) => !pilares.includes(p));
+const GUIAS: Record<string, string> = { es: 'Guías esenciales', en: 'Essential guides', de: 'Wichtige Ratgeber', fr: 'Guides essentiels', it: 'Guide essenziali', pt: 'Guias essenciais', zh: '核心指南' };
+const RECIENTES: Record<string, string> = { es: 'Lo más reciente', en: 'Latest articles', de: 'Neueste Artikel', fr: 'Articles récents', it: 'Articoli recenti', pt: 'Mais recentes', zh: '最新文章' };
+const alternos = cat ? [] : IDIOMAS.filter((x) => porIdioma[x]).map((x) => ({ lang: x, href: raizBlog(x) }));
+---
+<Base title={tituloPag} description={t.desc} lang={l} alternos={alternos} imagen={destacado ? img(destacado) : '/blog-img/fotos-despues--gazebo.jpg'}>
+  <section class="bl-cab">
+    <div class="container">
+      <nav class="bl-migas" aria-label="Ruta"><a href="/">{t.inicio}</a><span aria-hidden="true">/</span><a href={raizBlog(l)}>{t.titulo}</a>{cat && <><span aria-hidden="true">/</span><span>{nombreCat(cat, l)}</span></>}</nav>
+      <div class="bl-cab-in">
+        <div>
+          <h1>{titulo}</h1>
+          <p class="bl-desc">{t.desc}</p>
+        </div>
+        <div class="bl-idiomas" role="group" aria-label={t.idioma}>
+          {IDIOMAS.filter((x) => porIdioma[x]).map((x) => (
+            <a href={raizBlog(x)} hreflang={x} lang={x} aria-current={x === l ? 'true' : undefined}>{NOMBRE_IDIOMA[x]}</a>
+          ))}
+        </div>
+      </div>
+      <nav class="bl-temas" aria-label="Temas">
+        <a href={urlLista(l)} aria-current={!cat ? 'page' : undefined}>{t.todos}</a>
+        {cats.map((c) => <a href={urlLista(l, c.c)} aria-current={cat === c.c ? 'page' : undefined}>{nombreCat(c.c, l)}<small>{c.n}</small></a>)}
+      </nav>
+    </div>
+  </section>
+
+  <section class="bl-cuerpo">
+    <div class="container">
+      {destacado && (
+        <a class="bl-dest" href={urlPost(destacado)}>
+          <img src={img(destacado)} alt="" width="1600" height="1000" fetchpriority="high" />
+          <div class="bl-dest-txt">
+            <p class="bl-meta">{nombreCat(destacado.data.categoria, l)} · {destacado.data.minutos} {t.min}</p>
+            <h2>{destacado.data.titulo}</h2>
+            <p>{destacado.data.resumen}</p>
+            <span class="bl-leer">{t.leer} →</span>
+          </div>
+        </a>
+      )}
+      {guias.length > 0 && (
+        <div class="bl-guias">
+          <h2 class="bl-sec">{GUIAS[l]}</h2>
+          <ol>
+            {guias.map((p, i) => (
+              <li><a href={urlPost(p)}><span class="bl-num">{String(i + 2).padStart(2, '0')}</span><span><small>{nombreCat(p.data.categoria, l)}</small>{p.data.titulo}</span></a></li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {destacado && <h2 class="bl-sec">{RECIENTES[l]}</h2>}
+      <div class="bl-grid">
+        {resto.map((p) => p && (
+          <a class="bl-card" href={urlPost(p)}>
+            <div class="bl-card-img"><img src={img(p, true)} alt="" loading="lazy" width="720" height="450" /></div>
+            <p class="bl-meta">{nombreCat(p.data.categoria, l)} · {p.data.minutos} {t.min}</p>
+            <h2>{p.data.titulo}</h2>
+            <p class="bl-res">{p.data.resumen}</p>
+            <time datetime={p.data.fecha.toISOString().slice(0, 10)}>{fecha(p.data.fecha, l)}</time>
+          </a>
+        ))}
+      </div>
+      {total > 1 && (
+        <nav class="bl-pag" aria-label={t.pag}>
+          {n > 1 ? <a href={urlLista(l, cat, n - 1)} rel="prev">← {t.ant}</a> : <span></span>}
+          <span>{t.pag} {n} / {total} · {cuenta} {t.articulos}</span>
+          {n < total ? <a href={urlLista(l, cat, n + 1)} rel="next">{t.sig} →</a> : <span></span>}
+        </nav>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .bl-cab { padding: clamp(2.2rem, 5vw, 4rem) 0 1.2rem; }
+  .bl-migas { display: flex; gap: 0.5rem; font-size: 0.85rem; color: var(--muted); margin-bottom: 1.4rem; }
+  .bl-migas a { text-decoration: none; }
+  .bl-migas a:hover { text-decoration: underline; }
+  .bl-cab-in { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 3rem; align-items: end; }
+  .bl-cab h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); margin: 0 0 0.3em; }
+  .bl-desc { max-width: 40rem; color: var(--ink-2); font-size: 1.12rem; margin: 0; }
+  .bl-idiomas { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; max-width: 26rem; }
+  .bl-idiomas a { text-decoration: none; font-size: 0.85rem; padding: 0.38rem 0.75rem; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); background: #fff; }
+  .bl-idiomas a[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .bl-temas { display: flex; gap: 0.4rem; overflow-x: auto; margin-top: 2rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .bl-temas a { white-space: nowrap; text-decoration: none; padding: 0.6rem 0.9rem; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -0.45rem; font-size: 0.95rem; }
+  .bl-temas a small { color: var(--muted); margin-left: 0.4rem; font-size: 0.75rem; }
+  .bl-temas a[aria-current] { color: var(--ink); border-color: var(--ocre); font-weight: 600; }
+  .bl-cuerpo { padding: 1.6rem 0 5rem; }
+  .bl-dest { display: grid; grid-template-columns: 1.35fr 1fr; gap: 0; border-radius: 20px; overflow: hidden; background: var(--ink); color: #fff; text-decoration: none; margin-bottom: 2.6rem; min-height: 420px; }
+  .bl-dest img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s; }
+  .bl-dest:hover img { transform: scale(1.03); }
+  .bl-dest-txt { padding: clamp(1.6rem, 3.5vw, 3rem); display: flex; flex-direction: column; justify-content: flex-end; }
+  .bl-dest h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); color: #fff; }
+  .bl-dest p { color: rgba(255, 255, 255, 0.78); }
+  .bl-dest .bl-meta { color: var(--ocre); }
+  .bl-leer { color: #fff; font-weight: 500; margin-top: 0.6rem; }
+  .bl-sec { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 1.4rem; }
+  .bl-guias { margin: 0 0 3.5rem; }
+  .bl-guias ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+  .bl-guias li { border-bottom: 1px solid var(--line); }
+  .bl-guias a { display: flex; gap: 0.9rem; padding: 1.1rem 1rem 1.2rem 0; text-decoration: none; font-weight: 500; line-height: 1.3; height: 100%; }
+  .bl-guias a:hover { color: var(--verde-2); }
+  .bl-guias small { display: block; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 0.3rem; }
+  .bl-num { font-family: var(--serif); font-size: 1.6rem; color: var(--ocre); line-height: 1; }
+  .bl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6rem 1.8rem; }
+  .bl-card { text-decoration: none; display: flex; flex-direction: column; }
+  .bl-card-img { border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 10; background: var(--bg-2); margin-bottom: 1rem; }
+  .bl-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s; }
+  .bl-card:hover .bl-card-img img { transform: scale(1.04); }
+  .bl-meta { font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--verde-2); font-weight: 600; margin: 0 0 0.55rem; }
+  .bl-card h2 { font-size: 1.3rem; line-height: 1.2; margin: 0 0 0.5rem; }
+  .bl-card:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .bl-res { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.7rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .bl-card time { font-size: 0.82rem; color: var(--muted); margin-top: auto; }
+  .bl-pag { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 3.5rem; padding-top: 1.4rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; }
+  .bl-pag a { text-decoration: none; padding: 0.6rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); }
+  .bl-pag a:hover { border-color: var(--ink); }
+  @media (max-width: 960px) { .bl-grid { grid-template-columns: repeat(2, 1fr); } .bl-dest { grid-template-columns: 1fr; } .bl-dest img { aspect-ratio: 16 / 9; height: auto; } .bl-cab-in { grid-template-columns: 1fr; } .bl-idiomas { justify-content: flex-start; } }
+  @media (max-width: 620px) { .bl-grid { grid-template-columns: 1fr; } .bl-pag span:nth-child(2) { font-size: 0.8rem; text-align: center; } }
+</style>

@@ -78,7 +78,7 @@ CUADROS = {
     ('gris', 'pa'): [('hosp', '+y', 7.34, 11.23, 1.75, 0.7, 0.5), ('salon2', '+x', 13.70, 7.95, 1.6, 0.6, 0.45),
                      ('pasillo', '+y', 7.34, 5.8, 1.6, 0.7, 0.5), ('biblioteca', '-y', 8.06, 3.9, 1.6, 0.6, 0.45)],
 }
-ESPEJOS = {('casa', 'pb'): [('terapia', '+y', 4.14, 9.85, 1.2, 0.6, 1.5)]}
+ESPEJOS = {}   # el espejo de la terapia se quitó el 14-11-2026 (ya no es sala de ejercicios)
 
 
 # ------------------------------------------------------------------ geometría de caras de muro por cuarto

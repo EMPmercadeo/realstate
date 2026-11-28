@@ -117,9 +117,13 @@ CASA_PB = {
     'vip': [W('cama', '+x', 9.34, 5.15), W('mesita', '+x', 9.34, 4.35), W('mesita', '+x', 9.34, 5.95),
             W('ropero_doble', '-y', 3.66, 7.85), W('butaca', '+y', 6.94, 7.85, sep=0.03),
             W('planta_med', '+y', 6.94, 8.95)],
-    'terapia': [W('camilla_ter', '-y', 1.10, 10.55, sep=0.05), W('paralelas', '+x', 12.40, 2.30, sep=0.05),
-                P('bici', 10.18, 3.80, 90), W('estante_ter', '+y', 4.14, 11.05, w=0.70),
-                P('silla_fam', 10.95, 2.30, 0), P('silla_fam', 10.95, 2.90, 0)],
+    # 14-11-2026, la propietaria: no es sala de ejercicios sino un área de estar privada (sofá y sillones)
+    # donde el especialista se reúne con la familia y el residente
+    'terapia': [W('sofa', '+x', 12.40, 2.62, sep=0.04, tela='tela_crema', cojin='tela_salvia'),
+                P('mesa_centro', 11.12, 2.62, 90),
+                P('butaca', 11.12, 1.66, 0), P('butaca', 11.12, 3.60, 180),
+                W('mesita', '+x', 12.40, 3.86, sep=0.02), W('lampara_pie', '+x', 12.40, 1.38, sep=0.06),
+                P('planta', 9.92, 3.80, 0)],
     'talleres': [W('mesa_taller', '+y', 6.94, 10.35), W('maquina_coser', '-y', 4.26, 10.00),
                  P('caballete', 10.95, 4.95, 200)],
     'pasillo': [W('banca', '+y', 8.34, 3.30), W('planta_med', '-y', 7.06, 0.55),

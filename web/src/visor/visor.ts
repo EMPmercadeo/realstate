@@ -40,11 +40,13 @@ const FOTOS_RES: Record<string, Foto> = {
   'terraza@gris': { ...F['terraza@gris'], nombre: 'Terraza al aire libre' },
   'bano_acc@gris': { ...F['bano_acc@gris'], nombre: 'Baño accesible para huéspedes o usuarios' },
   'comedor@amarilla': { ...F['comedor@amarilla'], nombre: 'Comedor y TV', despues: 'comedor' },
-  'terapia@amarilla': { ...F['terapia@amarilla'], nombre: 'Terapia con familiares', despues: 'terapia' },
+  // 14-11-2026: la propietaria pidió sala de estar privada, no aparatos de ejercicio: sin la foto "así quedará" vieja
+  'terapia@amarilla': { ...F['terapia@amarilla'], nombre: 'Terapia con familiares', despues: null },
   'parqueo_casa': { nombre: 'Parqueo de grava de la casa', antes: 'parqueo-casa', despues: null },
 };
 const MOVIL = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || window.innerWidth < 820;
 const RAPIDO = new URLSearchParams(location.search).has('rapido');   // capturas rápidas de depuración
+const VIDEO = new URLSearchParams(location.search).has('video');     // captura cuadro a cuadro para el video (sin vaivén)
 const NIVEL = 3.25;
 
 export interface OpcionesVisor { cine?: boolean; ruta?: { pos: number[]; target: number[] }[]; onCargado?: () => void; maqueta?: boolean; }
@@ -117,7 +119,10 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
     scene.environmentRotation.set(0, Math.PI * 0.6, 0);
     hdr.dispose();
   });
-  scene.fog = new THREE.FogExp2(new THREE.Color(RES ? '#cdd6de' : '#d8d0c2'), MOVIL ? 0.0009 : 0.0006);
+  // niebla lineal: el césped lejano se funde con el horizonte (bruma), sin el plano verde infinito
+  // (color lineal por encima de 1: con ACES y la exposición de 0,76 se ve como un blanco marfil suave)
+  scene.fog = RES ? new THREE.Fog(new THREE.Color(1.22, 1.24, 1.2), MOVIL ? 140 : 170, MOVIL ? 520 : 640)
+    : new THREE.FogExp2(new THREE.Color('#d8d0c2'), MOVIL ? 0.0009 : 0.0006);
   // puntos que la vegetación y las casas no deben tapar: la ruta de la portada (densificada, solo donde va baja)
   // y las vistas fijas
   const evitar: number[][] = [];
@@ -154,7 +159,7 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   let gtao: GTAOPass | null = null;
-  if (!MOVIL && !RAPIDO) {
+  if (!MOVIL && !RAPIDO && !VIDEO) {
     gtao = new GTAOPass(scene, camera, container.clientWidth, container.clientHeight);
     gtao.output = GTAOPass.OUTPUT.Default;
     (gtao as any).updateGtaoMaterial({ radius: 0.6, distanceExponent: 1, thickness: 1, scale: 1, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
@@ -207,6 +212,13 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
       presets[`${ed.id}-p${p.n}`] = { pos: [c[0] + 14, c[1] + 22, c[2] + 18], target: c, ed: ed.id, piso: p.n, nombre: `${ed.nombre} · ${p.nombre}`, detalle: 'Vista de planta sin techo' };
       for (const r of p.rooms) presets[r.id + '@' + ed.id] = { pos: r.cam, target: r.mira || r.centro, ed: ed.id, piso: p.n, nombre: r.nombre, detalle: r.camas ? `${r.camas} ${r.camas === 1 ? 'cama' : 'camas'}` : undefined };
     }
+  }
+
+  // la vista general mira al centro de los dos edificios (no al centro del lote)
+  if (RES && presets['amarilla-p1'] && presets['gris-p1']) {
+    const a = presets['amarilla-p1'].target, g = presets['gris-p1'].target, s0 = presets['sitio'];
+    const t = [(a[0] + g[0]) / 2, 2, (a[2] + g[2]) / 2];
+    presets['sitio'] = { ...s0, target: t, pos: t.map((v, i) => v + (s0.pos[i] - s0.target[i]) * 0.92) };
   }
 
   // ---------- carga ----------
@@ -271,8 +283,10 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
   orbit.target.copy(centro).setY(2);
   if (RES) camera.position.set(...(presets['sitio'].pos as [number, number, number]));
   orbit.enableDamping = true; orbit.dampingFactor = 0.06;
-  orbit.maxPolarAngle = Math.PI / 2.02; orbit.minDistance = RES ? 0.8 : 2.5; orbit.maxDistance = 240;
-  orbit.addEventListener('start', () => { if (estado.tour) detenerTour(); ocultarAyuda(); });
+  orbit.maxPolarAngle = Math.PI / 2.02; orbit.minDistance = RES ? 0.8 : 2.5; orbit.maxDistance = RES ? 150 : 240;
+  orbit.autoRotateSpeed = 0.35;
+  orbit.addEventListener('start', () => { if (estado.tour) detenerTour(); ocultarAyuda(); orbit.autoRotate = false; ultimaInteraccion = performance.now(); });
+  let ultimaInteraccion = performance.now();
 
   const keys: Record<string, boolean> = {};
   const enCampo = (e: KeyboardEvent) => (e.target as HTMLElement)?.closest?.('input, textarea, select');
@@ -330,7 +344,7 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
   let ultimoHover = 0;
   const lienzo = renderer.domElement;
   lienzo.addEventListener('pointerdown', (e) => {
-    ocultarAyuda();
+    ocultarAyuda(); ultimaInteraccion = performance.now();
     if (esMovil() && !estado.tour) container.classList.add('reel-plegada');
     if (estado.modo !== 'recorrido') return;
     pd = { x: e.clientX, y: e.clientY, t: performance.now(), mov: 0, id: e.pointerId };
@@ -391,13 +405,19 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
       mk(r.id + '@' + ed.id, r.nombre.split(' · ')[0], r.centro, ed.id, p.n);
     }
     mk('calle', 'Entrada principal', RES ? (residencia as any).etiquetaCalle : [30, 1, -60], null, 99);
+    // los dos edificios: entrar a cada uno desde la vista general
+    for (const ed of (vistas as any).edificios) {
+      const p1 = presets[`${ed.id}-p1`]; if (!p1) continue;
+      mk(`${ed.id}-p1`, `${NOM_ED[ed.id] || ed.nombre} · entrar`, [p1.target[0], p1.target[1] + 7.5, p1.target[2]], null, 99);
+      etiquetaObjs[etiquetaObjs.length - 1].obj.element.classList.add('etq-ed');
+    }
   }
   // Cada 3 cuadros: se ubican en pantalla, se ordenan (las que tienen foto primero, luego las más cercanas) y se
   // esconden las que chocan con otra, se salen del borde o caen debajo de los controles. En celular, máximo 7.
   const _p = new THREE.Vector3();
   const tamEtq = new WeakMap<HTMLElement, [number, number]>();
   let cuentaDespeje = 0;
-  const ZONAS_UI = '.vt-marca, .vt-der, .vt-lugar, .vb, .niveles, .ficha:not(.oculta), .panel.abierto, .ayuda.on';
+  const ZONAS_UI = '.vt-marca, .vt-der, .migas, .vb, .ficha:not(.oculta), .panel.abierto, .ayuda.on';
   function despejarEtiquetas() {
     if (++cuentaDespeje % 3) return;
     const W = container.clientWidth, H = container.clientHeight;
@@ -416,10 +436,10 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
       let t = tamEtq.get(el);
       if (!t) { t = [el.offsetWidth, el.offsetHeight]; if (t[0]) tamEtq.set(el, t); }
       const x = (_p.x * 0.5 + 0.5) * W, y = (-_p.y * 0.5 + 0.5) * H;
-      cands.push({ el, r: [x - t[0] / 2 - 4, y - t[1] / 2 - 4, x + t[0] / 2 + 4, y + t[1] / 2 + 4], prio: (el.classList.contains('foto') ? 0 : 1) + _p.z });
+      cands.push({ el, r: [x - t[0] / 2 - 4, y - t[1] / 2 - 4, x + t[0] / 2 + 4, y + t[1] / 2 + 4], prio: (el.classList.contains('etq-ed') ? -1 : el.classList.contains('foto') ? 0 : 1) + _p.z });
     }
     cands.sort((a, b) => a.prio - b.prio);
-    const max = W < 820 ? 7 : 22;
+    const max = W < 820 ? 7 : 12;
     let puestas = 0;
     for (const c of cands) {
       const [x0, y0, x1, y1] = c.r;
@@ -628,7 +648,7 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
     $('#ficha-titulo').textContent = titulo;
     $('#ficha-lugar').textContent = lugar;
     $('#ficha-texto').textContent = texto;
-    $('#vt-lugar').textContent = id === 'sitio' ? 'Vista general' : `${titulo} · ${lugar}`;
+    actualizarMigas(id, titulo);
     $('#ficha-datos').innerHTML = datos.map((x) => `<li>${x}</li>`).join('');
     const img = $('#ficha-img') as HTMLButtonElement;
     if (r) { (img.querySelector('img') as HTMLImageElement).src = `${B}/mini/${r}.jpg`; img.hidden = false; img.onclick = () => abrirRender(id); }
@@ -637,6 +657,7 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
     const acc: string[] = [];
     if (pano(id)) acc.push(`<button class="fa fa-p" data-acc="360"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 4 0 1 0 18 0a9 4 0 1 0 -18 0 M12 3v18" /></svg>Vista 360°</button>`);
     if (FOTOS[id]) acc.push(`<button class="fa" data-acc="fotos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z M12 10a3 3 0 1 0 .01 0" /></svg>${FOTOS[id].despues ? 'Hoy y así quedará' : 'Foto real'}</button>`);
+    if (pr.ed && /-p\d$/.test(id)) acc.push(`<button class="fa" data-acc="planos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 12h7 M11 4v16 M15 12h5" /></svg>Plano de esta planta</button>`);
     if (pr.ed && estado.modo === 'orbita') acc.push(`<button class="fa" data-acc="caminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4.5a1.6 1.6 0 1 0 .01 0 M10 21l2-6-2.5-2.5 1.5-5 3 3 3 1 M12 15l3 6" /></svg>Caminar aquí</button>`);
     $('#ficha-acciones').innerHTML = acc.join('');
     $('#ficha-acciones').querySelectorAll<HTMLButtonElement>('[data-acc]').forEach((b) => b.addEventListener('click', () => {
@@ -645,11 +666,37 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
       else if (a === 'fotos') abrirFotos(id);
       else if (a === 'render') abrirRender(id);
       else if (a === 'caminar') setModo('recorrido');
+      else if (a === 'planos') abrirPlanos(`${pr.ed}:${pr.piso === 2 ? 2 : 1}`);
     }));
     ficha.classList.remove('oculta');
     ficha.classList.toggle('sin-img', img.hidden);
   }
   $('#ficha-cerrar').addEventListener('click', () => ficha.classList.add('oculta'));
+
+  // ---------- migas: Vista general › edificio › planta › espacio ----------
+  const migas = $('#migas');
+  function actualizarMigas(id: string, titulo: string) {
+    const pr = presets[id]; if (!pr) return;
+    const b = (ir: string, t: string, on = false) => `<button type="button" data-ir="${ir}"${on ? ' class="on" aria-current="true"' : ''}>${t}</button>`;
+    let h = b('sitio', 'Vista general', id === 'sitio');
+    if (pr.ed) {
+      const ed = pr.ed, n = pr.piso === 2 ? 2 : 1;
+      const tiene2 = !!presets[`${ed}-p2`];
+      h += `<i aria-hidden="true">›</i>${b(`${ed}-p${n}`, NOM_ED[ed] || ed, /-p\d$/.test(id))}`;
+      h += `<span class="migas-pisos" role="group" aria-label="Planta">${b(`${ed}-p1`, 'Planta baja', n === 1)}${tiene2 ? b(`${ed}-p2`, 'Planta alta', n === 2) : ''}</span>`;
+      if (!/-p\d$/.test(id)) h += `<i aria-hidden="true">›</i><span class="migas-aqui">${titulo}</span>`;
+    } else if (id !== 'sitio') {
+      h += `<i aria-hidden="true">›</i><span class="migas-aqui">${titulo}</span>`;
+    }
+    migas.innerHTML = h;
+  }
+  migas.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-ir]'); if (!t) return;
+    const id = t.dataset.ir!;
+    if (estado.modo === 'recorrido' && /-p\d$|^sitio$/.test(id)) setModo('orbita');
+    irA(id);
+  });
+  $('#btn-salir-caminar').addEventListener('click', () => setModo('orbita'));
   // en el celular la ficha se abre o se pliega tocándola
   ficha.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('button, a')) return;
@@ -803,8 +850,8 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
     pantalla.classList.add('oculta');
     irA('sitio');
     mostrarAyuda(MOVIL || matchMedia('(pointer: coarse)').matches
-      ? 'Arrastra para girar · pellizca para acercar · toca un nombre para entrar'
-      : 'Arrastra para girar · rueda para acercar · clic en un nombre para entrar');
+      ? 'Toca un edificio para entrar · arrastra para girar'
+      : 'Clic en un edificio para entrar · arrastra para girar · rueda para acercar');
   });
 
   // ---------- loop ----------
@@ -821,7 +868,7 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
       uSuave += (uObjetivo - uSuave) * (reduceMotion ? 1 : 0.06);
       const p = rutaPos.getPoint(uSuave), t = rutaTgt.getPoint(uSuave);
       const el = clock.elapsedTime;
-      p.y += Math.sin(el * 0.7) * 0.12; t.x += Math.sin(el * 0.5) * 0.25; t.y += Math.cos(el * 0.6) * 0.15;
+      if (!VIDEO) { p.y += Math.sin(el * 0.7) * 0.12; t.x += Math.sin(el * 0.5) * 0.25; t.y += Math.cos(el * 0.6) * 0.15; }
       camera.position.copy(p); camera.lookAt(t); orbit.target.copy(t);
     }
     if (tween) {
@@ -835,6 +882,10 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
       if (tween.t >= 1) { const f = tween.fin; tween = null; f?.(); }
     }
     if (estado.modo === 'orbita') {
+      orbit.autoRotate = !reduceMotion && !estado.tour && !tween && idActual === 'sitio' && performance.now() - ultimaInteraccion > 7000;
+      // el pivote no sale del terreno: así la maqueta no se pierde de vista
+      orbit.target.x = THREE.MathUtils.clamp(orbit.target.x, LIM[0], LIM[1]);
+      orbit.target.z = THREE.MathUtils.clamp(orbit.target.z, LIM[2], LIM[3]);
       orbit.update();
     } else if (estado.modo === 'recorrido') {
       camera.getWorldDirection(_f); _f.y = 0; _f.normalize();

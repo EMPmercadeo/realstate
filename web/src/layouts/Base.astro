@@ -1,12 +1,13 @@
 ---
 import '@fontsource-variable/outfit/wght.css';
+import '@fontsource-variable/fraunces/opsz.css';
 import fuente from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
 import '@/styles/global.css';
 import '@/styles/visor.css';
 import MenuSitio from '@/components/MenuSitio.astro';
 import Pie from '@/components/Pie.astro';
 import { MENU, enlaceContacto } from '@/data/sitio';
-interface Props { title: string; description?: string; lang?: string; full?: boolean; sinHeader?: boolean; noindex?: boolean; imagen?: string; sinSaltar?: boolean; }
+interface Props { title: string; description?: string; lang?: string; full?: boolean; sinHeader?: boolean; noindex?: boolean; imagen?: string; sinSaltar?: boolean; alternos?: { lang: string; href: string }[]; tipo?: string; jsonld?: Record<string, unknown>; }
 const {
   title,
   description = 'Residencia de retiro y cuidado para adultos mayores en Altos de San Cristóbal, David, Chiriquí: dos edificios, 26 camas y jardín, lista para operar. Recorrido 3D, vistas 360° y planos.',
@@ -16,19 +17,22 @@ const {
   noindex = false,
   sinSaltar = false,
   imagen = '/avances/int_gris_hosp.jpg',
+  alternos = [],
+  tipo = 'website',
+  jsonld,
 } = Astro.props;
 const actual = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const og = new URL(imagen, Astro.site);
 // datos estructurados: la propiedad como anuncio inmobiliario
-const datos = {
+const datos = jsonld || {
   '@context': 'https://schema.org',
   '@type': 'RealEstateListing',
   name: 'Residencia Altos de San Cristóbal',
   description,
   url: new URL('/', Astro.site).href,
   image: og.href,
-  inLanguage: 'es',
+  inLanguage: lang,
   about: {
     '@type': 'Place',
     name: 'Residencia Altos de San Cristóbal',
@@ -46,8 +50,8 @@ const datos = {
     <link rel="canonical" href={canonica} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#17352a" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_PA" />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_PA' : lang} />
     <meta property="og:site_name" content="Residencia Altos de San Cristóbal" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -57,6 +61,7 @@ const datos = {
     <meta name="format-detection" content="telephone=no" />
     <meta name="twitter:card" content="summary_large_image" />
     {noindex && <meta name="robots" content="noindex" />}
+    {alternos.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site)} />)}
     <link rel="preload" href={fuente} as="font" type="font/woff2" crossorigin />
     <script type="application/ld+json" set:html={JSON.stringify(datos)} />
   </head>

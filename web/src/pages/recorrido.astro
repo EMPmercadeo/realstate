@@ -42,35 +42,15 @@ const icono = {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         <span>Residencia Altos</span>
       </a>
-      <p class="vt-lugar" id="vt-lugar" aria-live="polite">Vista general</p>
+      <nav class="migas" id="migas" aria-label="Dónde estás"></nav>
+      <button class="salir-caminar" id="btn-salir-caminar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>Salir de caminar
+      </button>
       <div class="vt-der">
-        <button id="btn-etiquetas" class="vt-ico on" aria-pressed="true" title="Nombres de los espacios">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono.etiqueta} /></svg><span class="sr">Nombres de los espacios</span>
-        </button>
-        <button id="btn-pantalla" class="vt-ico" title="Pantalla completa" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono.pantalla} /></svg><span class="sr">Pantalla completa</span>
-        </button>
         <MenuSitio claro />
         <a class="vt-cta" href={enlaceContacto()}><span class="solo-escritorio">Solicitar información</span><span class="solo-movil-i">Contacto</span></a>
       </div>
     </header>
-
-    <!-- niveles -->
-    <div class="niveles" id="niveles">
-      <button class="niv-btn" id="btn-niveles" aria-expanded="false" aria-controls="niv-lista">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono.capas} /></svg>
-        <span id="niv-actual">Todo</span>
-      </button>
-      <div class="niv-lista" id="niv-lista" role="group" aria-label="Nivel que se ve">
-        <button data-vista="sitio:99" class="on">Todo</button>
-        <p>Casa amarilla</p>
-        <button data-vista="amarilla:2">Planta alta</button>
-        <button data-vista="amarilla:1">Planta baja</button>
-        <p>Edificio gris</p>
-        <button data-vista="gris:2">Planta alta</button>
-        <button data-vista="gris:1">Planta baja</button>
-      </div>
-    </div>
 
     <!-- ficha del lugar actual -->
     <section class="ficha" id="ficha" aria-live="polite">
@@ -87,18 +67,13 @@ const icono = {
       </button>
     </section>
 
-    <!-- barra inferior: modos · paradas · índice -->
+    <!-- barra inferior: recorrido guiado · paradas · espacios · planos -->
     <nav class="vb" aria-label="Navegación del recorrido">
-      <div class="vb-modos" role="group" aria-label="Modo de vista">
-        <button data-modo="orbita" class="on" title="Maqueta 3D: gira y acerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono.maqueta} /></svg><span>Maqueta</span></button>
-        <button data-modo="recorrido" title="Caminar adentro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono.caminar} /></svg><span>Caminar</span></button>
-        <button id="btn-planos" title="Planos de cada piso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono.planos} /></svg><span>Planos</span></button>
-        <button id="btn-panel" class="solo-movil" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono.espacios} /></svg><span>Espacios</span></button>
-      </div>
       <div class="reel">
         <button class="reel-play" id="btn-tour" aria-label="Reproducir el recorrido guiado" title="Recorrido guiado">
           <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
           <svg class="i-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14 M16 5v14" /></svg>
+          <span class="reel-play-t"><span class="t-play">Recorrido guiado</span><span class="t-pausa">Pausar</span></span>
         </button>
         <button class="reel-abrir" id="btn-reel" type="button">Paradas del recorrido</button>
         <ol class="reel-lista" id="reel">
@@ -113,7 +88,10 @@ const icono = {
           ))}
         </ol>
       </div>
-      <button class="vb-indice solo-escritorio-f" id="btn-panel-d" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono.espacios} /></svg><span>Todos los espacios</span></button>
+      <div class="vb-extra">
+        <button class="vb-indice" id="btn-panel-d" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono.espacios} /></svg><span>Espacios</span></button>
+        <button class="vb-indice" id="btn-planos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono.planos} /></svg><span>Planos</span></button>
+      </div>
     </nav>
 
     <!-- índice de espacios -->

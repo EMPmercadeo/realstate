@@ -5,11 +5,11 @@ export const MENU = [
   { href: '/360', t: 'Vista 360°' },
   { href: '/interiores', t: 'Interiores y planos' },
   { href: '/#proyecto', t: 'El proyecto' },
+  { href: '/blog', t: 'Blog' },
 ] as const;
 
 export const MENU_PIE = [
   { href: '/fotos', t: 'Recorrido en fotos' },
-  { href: '/blog', t: 'Blog' },
 ] as const;
 
 // Contacto para "Solicitar información". Se cambia aquí y todo el sitio lo usa.

@@ -1,9 +1,7 @@
 ---
 // Menú del sitio en un botón (celular en todas las páginas; en la portada y el recorrido también en escritorio).
 import { MENU, MENU_PIE, enlaceContacto } from '@/data/sitio';
-import { articulos } from '@/data/blog';
-const hayBlog = (await articulos()).length > 0;
-const extra = MENU_PIE.filter((m) => m.href !== '/blog' || hayBlog);
+const extra = MENU_PIE;
 interface Props { claro?: boolean; siempre?: boolean }
 const { claro = false, siempre = false } = Astro.props;
 const actual = Astro.url.pathname.replace(/\/$/, '') || '/';

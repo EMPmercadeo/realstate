@@ -5,7 +5,7 @@
 */
 import * as THREE from 'three';
 import { Water } from 'three/examples/jsm/objects/Water.js';
-import { texturas, materialCesped, materialCalle, type Texturas } from './realismo';
+import { texturas, materialCesped, materialCalle, BRUMA, type Texturas } from './realismo';
 import { plantar, type Vegetal, type Especie } from './vegetacion';
 
 // ---------- ruido ----------
@@ -111,6 +111,12 @@ export function crearMundo(scene: THREE.Scene, renderer: THREE.WebGLRenderer, mo
   tg.setAttribute('color', new THREE.BufferAttribute(col, 3));
   tg.computeVertexNormals();
   const terreno = new THREE.Mesh(tg, materialCesped(tex));
+  if (cfg) {
+    // la propiedad sobre un claro de césped que se funde con la bruma (no un plano verde hasta el horizonte)
+    BRUMA.centro.value.set(C[0], C[1]); BRUMA.on.value = 1;
+    BRUMA.r.value.set(movil ? 48 : 52, movil ? 150 : 175);
+    if (scene.fog) BRUMA.color.value.copy((scene.fog as THREE.Fog).color);
+  }
   terreno.receiveShadow = true; terreno.name = 'terreno'; grupo.add(terreno);
 
   // ---------- calles del frente: C.A (asfalto) y calle de tierra, solo junto al lote ----------

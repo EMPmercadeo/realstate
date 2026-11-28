@@ -42,7 +42,7 @@ export const PARADAS_3D: Parada3D[] = [
   },
   {
     id: 'terapia@amarilla', nombre: 'Terapia con familiares', lugar: 'Casa amarilla · planta baja', mini: '/mini/int_casa_terapia.jpg',
-    texto: 'En el antiguo laboratorio, con los talleres de pintura, acuarela y costura detrás. La familia participa en la terapia de cada persona.',
+    texto: 'Sala de estar privada en el antiguo laboratorio: sofá, sillones y mesa de centro para que el especialista se reúna con la familia y el residente. Detrás quedan los talleres de pintura, acuarela y costura.',
     espera: 4,
   },
   {
