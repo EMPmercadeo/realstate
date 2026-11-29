@@ -392,7 +392,7 @@ def construir(M, C):
     descanso(m, *P(-18.8, 3.6), *P(-17.2, 7.7))
     # ---- muro amarillo con portón negro entre el jardín y el fondo de la casa (foto 113831)
     muro(m, P(-19.6, -0.6), P(-19.6, 2.3), alto=1.5)
-    muro(m, P(-19.6, 3.8), P(-19.6, 9.5), alto=1.5)
+    muro(m, P(-19.6, 3.8), P(-19.6, 19.34), alto=1.5)  # lindero este en x=-19.6: y_lote=19.52, empotra limpio en muro de bloques
     porton_negro(m, P(-19.6, 2.3), P(-19.6, 3.8), alto=1.55)
     # ---- parqueo de grava al costado noroeste de la casa, junto a la caseta del carro y frente al portón nuevo de
     # la calle de tierra (Ernesto, 01-11-2026: "va en la parte de al lado, no atrás"; fotos 114626, a9d743ec y
