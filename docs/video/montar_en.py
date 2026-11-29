@@ -381,13 +381,13 @@ def construir_guion():
     desp = os.path.join(PUB, 'fotos-despues')
 
     return [
-        # 0: UE5.8 Aerial
-        Foto(os.path.join(ue, 'ue_01_aerial_overview.png'), 12.2,
-             'DAVID, CHIRIQUÍ · PANAMA',
-             'Residencia Altos de San Cristóbal',
-             'A 2,500 m² property ready to become a retirement residence',
-             z=(1.0, 1.07), p=(0.50, 0.52), q=(0.50, 0.48), tam=80, retraso=0.65,
-             label='Aerial overview (Unreal Engine 5.8)'),
+        # 0: UE5.8 Aerial Flyover
+        Video3D(os.path.join(ROOT, 'build', 'unreal', 'ue_flyover_1080p.mp4'), 12.2,
+                'DAVID, CHIRIQUÍ · PANAMA',
+                'Residencia Altos de San Cristóbal',
+                'A 2,500 m² property ready to become a retirement residence',
+                tam=80, retraso=0.65, gradiente=0.72, ancho=1240,
+                label='Aerial overview (Unreal Engine 5.8)'),
         # 1: UE5.8 Gray Building Parking
         Foto(os.path.join(ue, 'ue_02_gray_parking.png'), 4.8,
              None,
