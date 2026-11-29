@@ -8,8 +8,16 @@ import panos from '@/data/panoramas.json';
 import '@/styles/home.css';
 
 const hay = new Set(listarPublicos('fotos-despues', 'fotos-antes'));
+const hayRenders = new Set(listarPublicos('renders'));
 const hayHero060 = listarPublicos('hero/d').includes('/hero/d/060.webp');
-const imgRecorrido = hayHero060 ? '/hero/d/060.webp' : '/renders/aerea.jpg';
+const imgRecorrido = hayRenders.has('/renders/ue-aerial.webp')
+  ? '/renders/ue-aerial.webp'
+  : hayHero060
+    ? '/hero/d/060.webp'
+    : '/renders/aerea.jpg';
+const imgCampus = hayRenders.has('/renders/ue-gray-parking.webp')
+  ? '/renders/ue-gray-parking.webp'
+  : null;
 
 // "Hoy · así quedará": fotografía real y propuesta de adecuación sobre el mismo encuadre
 const comparar = ([
@@ -74,6 +82,49 @@ const comparar = ([
         </dl>
       </div>
     </section>
+
+    {imgCampus && (
+      <section class="h-campus" id="arquitectura">
+        <div class="h-wrap h-campus-grid">
+          <figure class="h-campus-fig">
+            <div class="h-campus-marco">
+              <img
+                src={imgCampus}
+                alt="Vista arquitectónica exterior del edificio asistencial de dos plantas y área de estacionamiento"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <span class="n">ARQ. 01</span>
+              <span>Edificio asistencial de dos plantas, acceso pavimentado y estacionamiento dentro del perímetro cercado.</span>
+            </figcaption>
+          </figure>
+
+          <div class="h-campus-txt">
+            <p class="h-eyebrow">Arquitectura del campus</p>
+            <h2>Dos volúmenes <em>independientes</em> articulados por el jardín.</h2>
+            <p class="h-campus-lead">
+              La implantación separa con claridad la vida social y administrativa en la casa frontal amarilla de la operación asistencial en el edificio posterior de dos plantas, conectados por pasillos techados y jardines planos.
+            </p>
+            <ul class="h-campus-specs">
+              <li>
+                <span>Casa frontal</span>
+                <span>Recepción 24 h, comedor, cocina, talleres y 4 cuartos privados</span>
+              </li>
+              <li>
+                <span>Edificio asistencial</span>
+                <span>22 plazas según movilidad, estación de enfermería y terraza alta</span>
+              </li>
+              <li>
+                <span>Perímetro y acceso</span>
+                <span>Estacionamiento interno, portones eléctricos y circulación sin desniveles</span>
+              </li>
+            </ul>
+            <a class="h-link" href="/recorrido">Abrir recorrido arquitectónico 3D</a>
+          </div>
+        </div>
+      </section>
+    )}
 
     {comparar.length > 0 && (
       <section class="h-ad" id="antes-despues">
@@ -437,7 +488,7 @@ const comparar = ([
     { threshold: 0.12 },
   );
   document
-    .querySelectorAll('.h-statement, .h-datos > div, .h-pieza, .h-tarjeta, .h-ad-vista')
+    .querySelectorAll('.h-statement, .h-datos > div, .h-campus-fig, .h-pieza, .h-tarjeta, .h-ad-vista')
     .forEach((el) => {
       el.classList.add('aparece');
       io.observe(el);

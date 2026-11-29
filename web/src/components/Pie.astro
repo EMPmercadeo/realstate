@@ -8,9 +8,10 @@ const idiomas = IDIOMAS.filter((l) => porIdioma[l]);
 <footer class="pie">
   <div class="container">
     <div class="pie-in">
-      <div>
+      <div class="pie-marca">
+        <p class="pie-eyebrow">David · Chiriquí · Panamá</p>
         <strong>Residencia Altos de San Cristóbal</strong>
-        <p>Altos de San Cristóbal, David, Chiriquí, Panamá. Propiedad en venta como residencia de retiro llave en mano.</p>
+        <p>Propiedad cercada de 2.500 m² con dos edificios y jardín interno, en venta como residencia de retiro llave en mano.</p>
       </div>
       <nav aria-label="Conocer el proyecto">
         <h2>El proyecto</h2>
@@ -28,12 +29,12 @@ const idiomas = IDIOMAS.filter((l) => porIdioma[l]);
       <nav aria-label="Contacto">
         <h2>Contacto</h2>
         <a href="/contacto">Solicitar el expediente</a>
-        {CONTACTO.whatsapp && <a href={enlaceWhatsapp()} rel="noopener">WhatsApp</a>}
+        {CONTACTO.whatsapp && <a href={enlaceWhatsapp()} rel="noopener">WhatsApp directo</a>}
         {CONTACTO.correo && <a href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>}
       </nav>
     </div>
     <div class="pie-base">
-      <p>© {new Date().getFullYear()} Residencia Altos de San Cristóbal</p>
+      <p>© {new Date().getFullYear()} Residencia Altos de San Cristóbal · Altos de San Cristóbal, David, Chiriquí.</p>
       <p>Imágenes del proyecto: renders y propuestas de referencia. Medidas pendientes de verificar en sitio.</p>
     </div>
   </div>

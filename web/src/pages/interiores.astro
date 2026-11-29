@@ -6,21 +6,21 @@ import { listarPublicos } from '@/data/existentes';
 const hay = new Set(listarPublicos('avances'));
 const existe = (f: string) => hay.has(`/avances/${f}.jpg`);
 const galerias = [
-  { id: 'edificio-gris', titulo: 'Edificio gris', texto: 'Se entra por la puerta café, bajo la galería. Abajo: baño accesible, dos oficinas y los dos salones de las personas que deambulan, mitad y mitad. Arriba: personas encamadas en el antiguo salón de conferencias, salón amarillo con baño propio, biblioteca, cocineta y la galería en L con verjas como área recreativa y de coffee break.', vistas: GRIS },
-  { id: 'casa-amarilla', titulo: 'Casa amarilla', texto: 'Recepción 24 h, comedor, terapia con familiares, talleres, consultorio y los cuatro cuartos privados.', vistas: CASA },
+  { id: 'edificio-gris', num: '01 · Edificio asistencial', fondo: '', titulo: 'Edificio gris', texto: 'Se entra por la puerta café, bajo la galería. Abajo: baño accesible, dos oficinas y los dos salones de las personas que deambulan, mitad y mitad. Arriba: personas encamadas en el antiguo salón de conferencias, salón amarillo con baño propio, biblioteca, cocineta y la galería en L con verjas como área recreativa y de coffee break.', vistas: GRIS },
+  { id: 'casa-amarilla', num: '02 · Casa frontal', fondo: 'papel', titulo: 'Casa amarilla', texto: 'Recepción 24 h, comedor, terapia con familiares, talleres, consultorio y los cuatro cuartos privados.', vistas: CASA },
 ];
 ---
 <Base title="Interiores y planos · Residencia Altos de San Cristóbal"
       description="Interiores amueblados y planos de la Residencia Altos de San Cristóbal: personas encamadas, salón amarillo, cuartos privados, comedor, terapia y áreas comunes.">
-  <section class="seccion av-intro">
+  <section class="pagina-cab av-intro">
     <div class="container">
-      <p class="av-sup">Interiores y planos · modelo al {FECHA}</p>
-      <h1>Así queda por dentro</h1>
+      <p class="eyebrow">Interiores y planos · modelo al {FECHA}</p>
+      <h1>Así queda por <em>dentro</em></h1>
       <p class="lead">Cada cuarto de los dos edificios, amueblado según el programa de la residencia: dónde va cada cama, la estación de enfermería, los baños, la cocina, el área de coffee break y las áreas comunes. Las imágenes salen del modelo 3D, con las medidas del terreno y de los edificios.</p>
       <div class="av-acciones">
         <a class="btn" href="#edificio-gris">Ver los interiores</a>
-        <a class="btn claro" href="#planos">Ver los planos</a>
-        <a class="btn claro" href="/recorrido">Abrir el recorrido 3D</a>
+        <a class="btn btn-ghost" href="#planos">Ver los planos</a>
+        <a class="btn btn-ghost" href="/recorrido">Abrir el recorrido 3D</a>
       </div>
     </div>
   </section>
@@ -28,28 +28,41 @@ const galerias = [
   <section class="seccion gris">
     <div class="container cols ancha">
       <div>
+        <p class="eyebrow">Programa de capacidad</p>
         <h2>26 camas en total</h2>
         <p class="lead">Así quedan repartidas en el modelo.</p>
         <ul class="lista-plana">
           {CAMAS.map(([a, b]) => <li><span>{a}</span><span>{b}</span></li>)}
         </ul>
       </div>
-      <p class="muted av-nota">Las medidas se tomaron del terreno y de las fotos; antes de ofrecer la capacidad final hay que medir en sitio. Los muebles y equipos son de referencia para mostrar el uso de cada espacio.</p>
+      <div class="av-nota-bloque">
+        <p class="eyebrow">Criterio técnico</p>
+        <p class="muted av-nota">Las medidas se tomaron del terreno y de las fotos; antes de ofrecer la capacidad final hay que medir en sitio. Los muebles y equipos son de referencia para mostrar el uso de cada espacio.</p>
+      </div>
     </div>
   </section>
 
   {galerias.map((g) => (
-    <section class="seccion" id={g.id}>
+    <section class:list={['seccion', g.fondo]} id={g.id}>
       <div class="container">
-        <h2>{g.titulo}</h2>
-        <p class="lead">{g.texto}</p>
+        <div class="av-sec-cab">
+          <div>
+            <p class="eyebrow">{g.num}</p>
+            <h2>{g.titulo}</h2>
+          </div>
+          <p class="lead">{g.texto}</p>
+        </div>
         <div class="av-galeria">
-          {g.vistas.filter((v) => existe(v.f)).map((v) => (
+          {g.vistas.filter((v) => existe(v.f)).map((v, idx) => (
             <figure class="av-fig">
               <a href={`/avances/${v.f}.jpg`} data-lb data-t={v.t} data-d={v.d}>
                 <img src={`/avances/${v.f}.jpg`} alt={`${v.t}: ${v.d}`} loading="lazy" width="1280" height="720" />
               </a>
-              <figcaption><strong>{v.t}</strong><span>{v.d}</span></figcaption>
+              <figcaption>
+                <span class="av-fig-num tabular">FIG. {String(idx + 1).padStart(2, '0')}</span>
+                <strong>{v.t}</strong>
+                <span>{v.d}</span>
+              </figcaption>
             </figure>
           ))}
         </div>
@@ -59,8 +72,13 @@ const galerias = [
 
   <section class="seccion gris" id="idea-y-modelo">
     <div class="container">
-      <h2>La idea y el modelo</h2>
-      <p class="lead">A la izquierda, la propuesta sobre la foto real; a la derecha, el mismo espacio en el modelo 3D. Arrastra la línea para comparar.</p>
+      <div class="av-sec-cab">
+        <div>
+          <p class="eyebrow">Comparativa visual</p>
+          <h2>La idea y el modelo</h2>
+        </div>
+        <p class="lead">A la izquierda, la propuesta sobre la foto real; a la derecha, el mismo espacio en el modelo 3D. Arrastra la línea para comparar.</p>
+      </div>
       <div class="antes-despues">
         {PARES.filter(([, vista]) => existe(vista)).map(([idea, vista, t]) => (
           <div class="ad">
@@ -76,17 +94,25 @@ const galerias = [
     </div>
   </section>
 
-  <section class="seccion" id="planos">
+  <section class="seccion papel" id="planos">
     <div class="container">
-      <h2>Planos amueblados</h2>
-      <p class="lead">Distribución de cada nivel con los muebles y las camas. Toca un plano para verlo grande.</p>
+      <div class="av-sec-cab">
+        <div>
+          <p class="eyebrow">Planimetría amueblada</p>
+          <h2>Planos amueblados</h2>
+        </div>
+        <p class="lead">Distribución de cada nivel con los muebles y las camas. Toca un plano para verlo grande.</p>
+      </div>
       <div class="av-planos">
-        {PLANOS.map(([f, t]) => (
+        {PLANOS.map(([f, t], idx) => (
           <figure class="av-fig plano">
             <a href={`/avances/${f}.png`} data-lb data-t={t} data-d="">
               <img src={`/avances/${f}.png`} alt={`Plano amueblado: ${t}`} loading="lazy" />
             </a>
-            <figcaption><strong>{t}</strong></figcaption>
+            <figcaption>
+              <span class="av-fig-num tabular">PLANO {String(idx + 1).padStart(2, '0')}</span>
+              <strong>{t}</strong>
+            </figcaption>
           </figure>
         ))}
       </div>
@@ -121,28 +147,91 @@ const galerias = [
 </Base>
 
 <style>
-  .av-intro { padding-bottom: 2.5rem; }
-  .av-sup { color: var(--verde-2); font-weight: 500; margin-bottom: 0.6rem; }
-  .av-intro h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); max-width: 16ch; }
-  .av-acciones { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.6rem; }
-  .av-nota { align-self: end; }
+  .av-acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .av-nota-bloque {
+    align-self: end;
+    border-left: 1px solid var(--hairline);
+    padding-left: clamp(1.25rem, 3vw, 2rem);
+  }
+  .av-nota { margin: 0; line-height: 1.65; }
   .lista-plana li span:last-child { white-space: nowrap; }
-  .av-galeria { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem 1.2rem; margin-top: 2rem; }
+  .av-sec-cab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 1.25rem clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+    margin-bottom: 2.5rem;
+  }
+  .av-sec-cab h2 { margin: 0; }
+  .av-sec-cab .lead { margin: 0; max-width: 52ch; }
+  .av-galeria { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.2vw, 1.85rem); }
   .av-fig { margin: 0; }
-  .av-fig a { display: block; border-radius: var(--radius); overflow: hidden; background: var(--bg-2); }
-  .av-fig img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; transition: transform 0.4s; }
-  .av-fig a:hover img { transform: scale(1.02); }
-  .av-fig figcaption { padding: 0.7rem 0.1rem 0; display: grid; gap: 0.15rem; }
-  .av-fig figcaption strong { font-weight: 600; }
-  .av-fig figcaption span { color: var(--muted); font-size: 0.92rem; }
-  .av-planos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem 1.2rem; margin-top: 2rem; align-items: start; }
-  .av-fig.plano a { background: #faf9f6; border: 1px solid var(--line); }
+  .av-fig a {
+    display: block;
+    border-radius: 2px;
+    border: 1px solid var(--hairline);
+    overflow: hidden;
+    background: var(--stone);
+    transition: border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .av-fig a:hover { border-color: var(--bronze); }
+  .av-fig img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+  .av-fig a:hover img { transform: scale(1.025); }
+  .av-fig figcaption {
+    padding: 0.95rem 0 1.05rem;
+    border-bottom: 1px solid var(--hairline);
+    display: grid;
+    gap: 0.28rem;
+  }
+  .av-fig-num {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    color: var(--bronze);
+    font-weight: 500;
+  }
+  .av-fig figcaption strong {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.28rem;
+    letter-spacing: -0.015em;
+    color: var(--forest-deep);
+  }
+  .av-fig figcaption span:not(.av-fig-num) { color: var(--muted); font-size: 0.94rem; line-height: 1.5; }
+  .av-planos { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.2vw, 1.85rem); align-items: start; }
+  .av-fig.plano a { background: #FFFFFF; border: 1px solid var(--hairline); padding: 1rem; }
   .av-fig.plano img { aspect-ratio: auto; object-fit: contain; max-height: 640px; }
-  .av-lb { border: 0; padding: 0; max-width: min(1400px, 96vw); background: #111; color: #fff; border-radius: 12px; overflow: hidden; }
-  .av-lb::backdrop { background: rgba(10, 20, 15, 0.82); }
-  .av-lb img { display: block; max-width: 100%; max-height: 82vh; margin: 0 auto; background: #faf9f6; }
-  .av-lb p { margin: 0; padding: 0.7rem 1rem; font-size: 0.95rem; }
-  .av-cerrar { position: absolute; top: 0.5rem; right: 0.5rem; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.9); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+  .av-lb {
+    border: 1px solid rgba(212, 185, 130, 0.28);
+    padding: 0;
+    max-width: min(1400px, 95vw);
+    background: var(--forest-deep);
+    color: var(--bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .av-lb::backdrop { background: rgba(14, 22, 18, 0.86); backdrop-filter: blur(6px); }
+  .av-lb img { display: block; max-width: 100%; max-height: 82vh; margin: 0 auto; background: #FFFFFF; }
+  .av-lb p { margin: 0; padding: 0.9rem 1.25rem; font-size: 0.95rem; color: rgba(244, 239, 230, 0.9); border-top: 1px solid var(--hairline-light); }
+  .av-cerrar {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(244, 239, 230, 0.35);
+    background: rgba(20, 32, 26, 0.78);
+    color: var(--bg);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.25s, color 0.25s;
+  }
+  .av-cerrar:hover { border-color: var(--gold); color: var(--gold); }
+  @media (max-width: 820px) {
+    .av-sec-cab { grid-template-columns: 1fr; }
+    .av-nota-bloque { border-left: 0; border-top: 1px solid var(--hairline); padding-left: 0; padding-top: 1.25rem; }
+  }
   @media (max-width: 760px) {
     .av-galeria, .av-planos { grid-template-columns: 1fr; }
   }

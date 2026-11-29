@@ -185,6 +185,95 @@
   color: var(--sage-muted);
 }
 
+/* 1B. Arquitectura del campus (papel fino #FAF7F2, composición asimétrica 7/5) */
+.h-campus {
+  background: var(--bg-paper);
+  border-top: 1px solid var(--border-hairline);
+  padding: clamp(4.5rem, 8.5vw, 7.5rem) 0;
+}
+.h-campus-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5.25rem);
+  align-items: center;
+}
+.h-campus-fig {
+  margin: 0;
+}
+.h-campus-marco {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 2px;
+  border: 1px solid var(--border-hairline);
+  background: var(--forest-900);
+}
+.h-campus-marco img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.h-campus-fig:hover .h-campus-marco img {
+  transform: scale(1.025);
+}
+.h-campus-fig figcaption {
+  display: flex;
+  gap: 0.85rem 1.5rem;
+  align-items: baseline;
+  padding: 1rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.h-campus-fig figcaption .n {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bronze-text);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 500;
+  flex: none;
+}
+.h-campus-txt h2 {
+  max-width: 17ch;
+  margin-bottom: 1rem;
+}
+.h-campus-lead {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+  max-width: 44ch;
+  margin: 0 0 1.75rem;
+}
+.h-campus-specs {
+  list-style: none;
+  margin: 0 0 1.85rem;
+  padding: 0;
+  border-top: 1px solid var(--border-hairline);
+}
+.h-campus-specs li {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 0.45rem 1.25rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.92rem;
+  line-height: 1.48;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.h-campus-specs li span:first-child {
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--bronze-text);
+  font-weight: 500;
+  padding-top: 0.16rem;
+}
+.h-campus-specs li span:last-child {
+  color: var(--ink-secondary);
+}
+
 /* 2. Comparador Hoy · así quedará (piedra cálida #EAE3D5) */
 .h-ad {
   background: var(--bg-stone);
@@ -563,6 +652,18 @@
   border-bottom: 1px solid var(--border-hairline);
   padding-bottom: 1.4rem;
   flex: 1;
+  transition: border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.h-tarjeta:hover .h-tarjeta-cuerpo {
+  border-bottom-color: var(--bronze-text);
+}
+.h-tarjeta:focus-visible {
+  outline: 2px solid var(--bronze-text);
+  outline-offset: 4px;
+}
+.h-pieza:focus-visible {
+  outline: 2px solid var(--gold-champagne);
+  outline-offset: 3px;
 }
 .h-tarjeta-top {
   display: flex;
@@ -677,15 +778,21 @@
   line-height: 1.55;
   margin-bottom: 1.5rem;
 }
+.h-inv :focus-visible {
+  outline: 2px solid var(--gold-champagne);
+  outline-offset: 3px;
+}
 .h-inv-caja .btn {
   background: var(--gold-champagne);
   color: var(--forest-900) !important;
+  border-color: var(--gold-champagne);
   border-radius: 2px;
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 .h-inv-caja .btn:hover {
   background: var(--bg-canvas);
+  border-color: var(--bg-canvas);
 }
 .h-inv-caja .btn.claro {
   background: transparent;
@@ -699,9 +806,14 @@
 
 @media (max-width: 960px) {
   .h-intro-grid,
+  .h-campus-grid,
   .h-ad-cab,
   .h-inv-grid {
     grid-template-columns: 1fr;
+  }
+  .h-campus-specs li {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
   }
   .h-intro-grid {
     gap: 1.5rem;

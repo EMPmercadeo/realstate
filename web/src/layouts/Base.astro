@@ -16,7 +16,7 @@ const {
   sinHeader = false,
   noindex = false,
   sinSaltar = false,
-  imagen = '/avances/int_gris_hosp.jpg',
+  imagen = '/renders/og-cover.jpg',
   alternos = [],
   tipo = 'website',
   jsonld,
@@ -49,7 +49,7 @@ const datos = jsonld || {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonica} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#17352a" />
+    <meta name="theme-color" content="#14201A" />
     <meta property="og:type" content={tipo} />
     <meta property="og:locale" content={lang === 'es' ? 'es_PA' : lang} />
     <meta property="og:site_name" content="Residencia Altos de San Cristóbal" />
@@ -57,7 +57,7 @@ const datos = jsonld || {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonica} />
     <meta property="og:image" content={og} />
-    <meta property="og:image:alt" content="Residencia Altos de San Cristóbal: interior del proyecto ya adecuado" />
+    <meta property="og:image:alt" content="Residencia Altos de San Cristóbal: vista arquitectónica en David, Chiriquí" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="twitter:card" content="summary_large_image" />
     {noindex && <meta name="robots" content="noindex" />}

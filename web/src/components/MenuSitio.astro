@@ -12,6 +12,7 @@ const actual = Astro.url.pathname.replace(/\/$/, '') || '/';
     <span>Menú</span>
   </summary>
   <nav class="menu-hoja" aria-label="Secciones del sitio">
+    <p class="menu-eyebrow">Navegación</p>
     <a href="/" aria-current={actual === '/' ? 'page' : undefined}>Inicio · sobrevuelo</a>
     {MENU.map((m) => <a href={m.href} aria-current={actual === m.href ? 'page' : undefined}>{m.t}</a>)}
     <a class="menu-cta" href={enlaceContacto()}>Solicitar información</a>

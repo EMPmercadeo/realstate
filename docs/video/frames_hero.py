@@ -1,17 +1,18 @@
 """Cuadros del video de portada (scroll) a partir de un render de Twinmotion 1080p.
 Gradúa el color (grade_twinmotion.py), y escribe dos juegos en WebP:
-  web/public/hero/d/NNN.webp  1280x720 (escritorio)
-  web/public/hero/m/NNN.webp  600x800  (celular, recorte 3:4 al centro)
+  web/public/hero/d/NNN.webp  1920x1080 (escritorio)
+  web/public/hero/m/NNN.webp  900x1200  (celular, recorte 3:4 al centro)
 Uso: python3 frames_hero.py video.mp4 inicio fin cuadros
 """
 import sys, os, numpy as np, cv2
-from PIL import Image
+from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from grade_twinmotion import grade
 src, a, b, n = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4])
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'web', 'public', 'hero'))
 for sub in ('d', 'm'):
     os.makedirs(os.path.join(OUT, sub), exist_ok=True)
+SHARPEN = ImageFilter.UnsharpMask(radius=1.0, percent=45, threshold=2)
 cap = cv2.VideoCapture(src); fps = cap.get(cv2.CAP_PROP_FPS) or 30
 H = 1080
 yy = np.linspace(0, 1, H)[:, None]
@@ -30,7 +31,11 @@ for i, t in enumerate(objetivos):
         if not ok: break
     rgb = cielo(grade(cv2.cvtColor(f, cv2.COLOR_BGR2RGB)))
     im = Image.fromarray(rgb)
-    im.resize((1280, 720), Image.LANCZOS).save(os.path.join(OUT, 'd', f'{i:03d}.webp'), quality=50, method=6)
+    if im.size != (1920, 1080):
+        im = im.resize((1920, 1080), Image.LANCZOS)
+    im.filter(SHARPEN).save(os.path.join(OUT, 'd', f'{i:03d}.webp'), quality=84, method=5)
     w = int(1080 * 3 / 4); x0 = (1920 - w) // 2
-    im.crop((x0, 0, x0 + w, 1080)).resize((600, 800), Image.LANCZOS).save(os.path.join(OUT, 'm', f'{i:03d}.webp'), quality=48, method=6)
+    im.crop((x0, 0, x0 + w, 1080)).resize((900, 1200), Image.LANCZOS).filter(SHARPEN).save(
+        os.path.join(OUT, 'm', f'{i:03d}.webp'), quality=82, method=5
+    )
 print('cuadros', n, OUT)

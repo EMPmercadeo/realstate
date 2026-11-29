@@ -19,18 +19,25 @@ const icono = {
   <div class="visor" id="visor">
     <!-- portada de carga -->
     <div id="pantalla-carga" class="vc">
-      <div class="vc-fondo" style="background-image:url('/avances/int_gris_hosp.jpg')"></div>
+      <div class="vc-fondo" style="background-image:url('/renders/ue-aerial.webp')"></div>
       <div class="vc-caja">
         <p class="vc-sup">Residencia Altos de San Cristóbal · David, Chiriquí</p>
         <h1>Recorrido 3D</h1>
-        <p class="vc-txt">El terreno y sus dos edificios ya adecuados como residencia de retiro: 26 camas, jardín y áreas comunes. Recórrelo a tu ritmo o deja que te lo mostremos.</p>
-        <div class="vc-barra" aria-hidden="true"><div id="carga"></div></div>
-        <p class="vc-pct" id="carga-pct">Cargando el modelo…</p>
+        <p class="vc-txt">Explore los dos volúmenes arquitectónicos y sus jardines internos a su ritmo, o inicie el recorrido guiado por cada ambiente.</p>
+        <ul class="vc-datos" aria-label="Resumen arquitectónico">
+          <li>2.500 m²</li>
+          <li>2 edificios</li>
+          <li>26 camas</li>
+        </ul>
+        <div class="vc-progreso">
+          <div class="vc-barra" aria-hidden="true"><div id="carga"></div></div>
+          <p class="vc-pct" id="carga-pct">Cargando el modelo…</p>
+        </div>
         <div class="vc-botones">
-          <button id="btn-entrar" class="vbtn vbtn-p" disabled>
+          <button id="btn-entrar" class="vbtn vbtn-p" type="button" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>Recorrido guiado
           </button>
-          <button id="btn-libre" class="vbtn vbtn-g" disabled>Explorar por mi cuenta</button>
+          <button id="btn-libre" class="vbtn vbtn-g" type="button" disabled>Explorar por mi cuenta</button>
         </div>
         <p class="vc-nota">¿Conexión lenta? <a href="/360">Ver las vistas 360°</a> · <a href="/interiores">Ver interiores y planos</a></p>
       </div>
