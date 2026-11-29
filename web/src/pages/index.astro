@@ -1,144 +1,445 @@
 ---
 import Base from '@/layouts/Base.astro';
-import Cine from '@/components/Cine.astro';
-import panos from '@/data/panoramas.json';
-import { listarPublicos } from '@/data/existentes';
+import HeroScroll from '@/components/HeroScroll.astro';
 import Pie from '@/components/Pie.astro';
 import FormContacto from '@/components/FormContacto.astro';
-// tarjetas del avance: solo las que ya tienen render (al cambiar la distribución se re-renderizan)
-const hay = new Set(listarPublicos('avances'));
-const tarjetas = [
-  ['int_gris_hosp', 'hosp@gris', 'Personas encamadas en el modelo 3D', 'Personas encamadas', '10 camas y estación de enfermería'],
-  ['int_gris_salon2', 'salon2@gris', 'Salón amarillo en el modelo 3D', 'Salón amarillo', 'Personas con movilidad reducida'],
-  ['int_gris_salonA', 'salonA@gris', 'Salón grande 1 en el modelo 3D', 'Salones de abajo', '4 + 4 camas, personas que deambulan'],
-  ['int_casa_comedor', 'comedor@amarilla', 'Comedor de la casa amarilla en el modelo 3D', 'Casa amarilla', 'Comedor, terapia y cuartos privados'],
-].filter(([f]) => hay.has(`/avances/${f}.jpg`)).slice(0, 3);
-const comparar = [
-  ['hospitalizacion', 'Personas encamadas · 10 camas'],
-  ['comedor', 'Comedor y TV'],
-  ['salon-2', 'Salón amarillo · movilidad reducida'],
-  ['refrigerios', 'Área recreativa y de coffee break'],
-  ['terraza', 'Terraza al aire libre'],
-  ['cocina', 'Cocineta del edificio gris'],
-  ['bano-accesible', 'Baño accesible para huéspedes o usuarios'],
-];
----
-<Base title="Residencia de retiro en David, Chiriquí · Altos de San Cristóbal" full sinHeader>
-  <Cine />
+import { listarPublicos } from '@/data/existentes';
+import panos from '@/data/panoramas.json';
+import '@/styles/home.css';
 
-  <main class="tras-recorrido" id="contenido">
-    <section class="seccion" id="proyecto">
-      <div class="container cols ancha">
-        <div>
-          <h2>Qué incluye</h2>
-          <p class="lead">Un campus completo, cercado y con portones eléctricos, adaptado para el cuidado de adultos mayores: personas encamadas, cuartos privados, terapia, comedor, huerto y áreas al aire libre.</p>
-          <ul class="lista-plana">
-            <li><span>Edificio gris (2 niveles)</span><span>22 camas: personas encamadas, movilidad reducida y personas que deambulan</span></li>
-            <li><span>Casa amarilla</span><span>recepción 24 h, consultorio, terapia, talleres, comedor y TV, 4 cuartos privados</span></li>
-            <li><span>Terraza y área de coffee break</span><span>edificio gris, piso alto</span></li>
-            <li><span>Gazebo de juegos y tina de hidroterapia</span><span>jardín interno</span></li>
-            <li><span>Huerto cercado y estacionamiento accesible</span><span>exteriores</span></li>
-            <li><span>Seguridad</span><span>alarma contra incendios, extintores, rutas de evacuación</span></li>
-          </ul>
+const hay = new Set(listarPublicos('fotos-despues', 'fotos-antes'));
+const hayHero060 = listarPublicos('hero/d').includes('/hero/d/060.webp');
+const imgRecorrido = hayHero060 ? '/hero/d/060.webp' : '/renders/aerea.jpg';
+
+// "Hoy · así quedará": fotografía real y propuesta de adecuación sobre el mismo encuadre
+const comparar = ([
+  ['hospitalizacion', 'Personas encamadas', 'El antiguo salón de conferencias, con 10 camas y estación de enfermería.'],
+  ['salon-2', 'Salón amarillo', 'Para personas con movilidad reducida, con baño accesible integrado.'],
+  ['recepcion', 'Recepción 24 horas', 'Casa amarilla, planta baja: el punto de bienvenida y control de la residencia.'],
+  ['terapia', 'Terapia con familiares', 'Sala de estar privada para reunirse con el especialista y la familia.'],
+  ['comedor', 'Comedor y TV', 'En la casa amarilla, junto a la cocina que da servicio a ambos edificios.'],
+  ['terraza', 'Terraza al aire libre', 'Para las personas que deambulan o caminan, en la planta alta del edificio gris.'],
+  ['terapia-acuatica', 'Tina de hidroterapia', 'En el jardín interno, con agua tibia en movimiento y acceso asistido.'],
+  ['bano-accesible', 'Baño accesible', 'Para huéspedes o usuarios, con regadera a nivel y barras de apoyo.'],
+] as const).filter(([f]) => hay.has(`/fotos-despues/${f}.jpg`) && hay.has(`/fotos-antes/${f}.jpg`));
+---
+<Base
+  title="Residencia de retiro en venta en David, Chiriquí · Altos de San Cristóbal"
+  description="Residencia Altos de San Cristóbal: una propiedad de 2.500 m² en David, Chiriquí, Panamá, lista para convertirse en residencia de retiro. Dos edificios, 26 camas, jardín, recorrido 3D, vistas 360° y planos."
+  full
+  sinHeader
+>
+  <main class="home-shell" id="contenido">
+    <HeroScroll />
+
+    <div class="home">
+      <section class="h-intro" id="proyecto">
+      <div class="h-wrap">
+        <div class="h-intro-grid">
+          <div class="h-intro-izq">
+            <p class="h-eyebrow">El proyecto · David Sur, Chiriquí</p>
+            <h2 class="h-statement">
+              Un campus completo para el <em>cuidado y retiro</em> de adultos mayores, cercado y a minutos del centro de David.
+            </h2>
+          </div>
+          <div class="h-intro-texto">
+            <p>
+              La propiedad reúne dos edificios de dos plantas alrededor de un jardín interno privado. La propuesta de adecuación los organiza para operar residencia permanente, pasadía de 8:00 a. m. a 5:00 p. m. y estadías temporales en cuatro cuartos privados.
+            </p>
+            <a class="h-link" href="/interiores">Ver interiores y planos</a>
+          </div>
         </div>
-        <dl class="datos">
-          <div><dt>Terreno</dt><dd>2.500<small>m²</small></dd></div>
-          <div><dt>Capacidad</dt><dd>26<small>camas</small></dd></div>
-          <div><dt>Edificios</dt><dd>2<small>de dos niveles</small></dd></div>
-          <div><dt>Avance</dt><dd>75 %<small>del proyecto</small></dd></div>
+
+        <dl class="h-datos">
+          <div>
+            <dt>Terreno cercado</dt>
+            <dd>2.500<small>m²</small></dd>
+            <dd class="h-dato-nota">Perímetro cerrado con portones eléctricos</dd>
+          </div>
+          <div>
+            <dt>Edificios</dt>
+            <dd>2<small>de dos plantas</small></dd>
+            <dd class="h-dato-nota">Casa frontal amarilla y edificio asistencial</dd>
+          </div>
+          <div>
+            <dt>Capacidad total</dt>
+            <dd>26<small>camas</small></dd>
+            <dd class="h-dato-nota">22 plazas asistenciales y 4 privadas</dd>
+          </div>
+          <div>
+            <dt>Cuartos privados</dt>
+            <dd>4<small>para estadías</small></dd>
+            <dd class="h-dato-nota">En casa frontal para huéspedes independientes</dd>
+          </div>
         </dl>
       </div>
     </section>
 
-    <section class="seccion" id="avance-3d">
-      <div class="container">
-        <h2>Por dentro</h2>
-        <p class="lead">Los dos edificios con sus interiores amueblados: personas encamadas con estación de enfermería, salón amarillo, área recreativa y de coffee break, cuartos privados, comedor, terapia y más. Cada imagen abre ese espacio en el recorrido 3D.</p>
-        <div class="espacios">
-          {tarjetas.map(([f, ancla, alt, t, d]) => (
-            <a class="espacio" href={`/recorrido#${ancla}`}><img src={`/avances/${f}.jpg`} alt={alt} loading="lazy" /><div><h3>{t}</h3><p>{d}</p></div></a>
-          ))}
-        </div>
-        <p class="acciones"><a class="btn" href="/recorrido">Abrir el recorrido 3D</a><a class="btn claro" href="/interiores">Interiores y planos</a>{panos.length > 0 && <a class="btn claro" href="/360">Vista 360°</a>}</p>
-      </div>
-    </section>
-
-    <section class="seccion gris" id="antes-despues">
-      <div class="container">
-        <h2>Hoy y así quedará</h2>
-        <p class="lead">Fotos reales de los espacios tal como están, y la propuesta de adecuación sobre la misma foto. Arrastra la línea para comparar.</p>
-        <div class="antes-despues">
-          {comparar.map(([f, t]) => (
-            <div class="ad">
-              <img src={`/fotos-despues/${f}.jpg`} alt={`${t}, así quedará`} loading="lazy" />
-              <div class="ad-antes"><img src={`/fotos-antes/${f}.jpg`} alt={`${t}, hoy`} loading="lazy" /></div>
-              <span class="ad-linea"></span>
-              <input type="range" min="0" max="100" value="50" aria-label={`Comparar ${t}`} />
-              <span class="ad-l">Hoy</span><span class="ad-r">Así quedará</span>
-              <span class="ad-t">{t}</span>
+    {comparar.length > 0 && (
+      <section class="h-ad" id="antes-despues">
+        <div class="h-wrap">
+          <div class="h-ad-cab">
+            <div>
+              <p class="h-eyebrow">Hoy · así quedará</p>
+              <h2>La misma fotografía, antes y después de la adecuación.</h2>
             </div>
-          ))}
+            <p class="h-ad-lead">
+              Deslice el control central para contrastar cada espacio en su estado actual frente a la propuesta arquitectónica.
+            </p>
+          </div>
+
+          <div class="h-ad-grid">
+            <ol class="h-ad-lista" role="tablist" aria-label="Espacios comparados">
+              {comparar.map(([f, t, d], i) => (
+                <li role="presentation">
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`ad-tab-${i}`}
+                    aria-selected={i === 0 ? 'true' : 'false'}
+                    aria-controls="ad-panel"
+                    tabindex={i === 0 ? 0 : -1}
+                    data-f={f}
+                    data-t={t}
+                    data-d={d}
+                  >
+                    <span class="n">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="t">{t}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            <figure class="h-ad-vista" id="ad-panel" role="tabpanel">
+              <div class="h-ad-marco" style="--x: 50%">
+                <img
+                  class="h-ad-despues"
+                  src={`/fotos-despues/${comparar[0][0]}.jpg`}
+                  alt={`${comparar[0][1]}, propuesta adecuada`}
+                />
+                <img
+                  class="h-ad-antes"
+                  src={`/fotos-antes/${comparar[0][0]}.jpg`}
+                  alt={`${comparar[0][1]}, estado actual`}
+                />
+                <span class="h-ad-linea" aria-hidden="true"><i></i></span>
+                <span class="h-ad-chip h-ad-chip-l">Hoy</span>
+                <span class="h-ad-chip h-ad-chip-r">Así quedará</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="50"
+                  aria-label="Comparar estado actual y propuesta adecuada"
+                />
+              </div>
+              <figcaption aria-live="polite">
+                <strong>{comparar[0][1]}</strong>
+                <span>{comparar[0][2]}</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="h-esp" id="espacios">
+      <div class="h-wrap">
+        <div class="h-esp-cab">
+          <div>
+            <p class="h-eyebrow">Los espacios</p>
+            <h2>Pensados para cada etapa del cuidado.</h2>
+          </div>
+          <a class="h-link" href="/recorrido">Explorar el recorrido 3D</a>
+        </div>
+
+        <div class="h-mosaico">
+          <a class="h-pieza p-a" href="/recorrido#hosp@gris">
+            <img
+              src="/fotos-despues/hospitalizacion.jpg"
+              alt="Sala para personas encamadas con camas clínicas y estación de enfermería"
+              loading="lazy"
+            />
+            <span class="h-pieza-meta">
+              <em>FIG. 01 · Edificio gris · planta alta</em>
+              <strong>Personas encamadas</strong>
+            </span>
+          </a>
+
+          <a class="h-pieza p-b" href="/recorrido#terapia@amarilla">
+            <img
+              src="/fotos-despues/terapia.jpg"
+              alt="Sala de estar privada para terapia con familiares con sofá y sillones"
+              loading="lazy"
+            />
+            <span class="h-pieza-meta">
+              <em>FIG. 02 · Casa amarilla</em>
+              <strong>Terapia con familiares</strong>
+            </span>
+          </a>
+
+          <a class="h-pieza p-c" href="/recorrido#galeria@gris">
+            <img
+              src="/fotos-despues/refrigerios.jpg"
+              alt="Área recreativa y de coffee break en la galería con verjas del edificio gris"
+              loading="lazy"
+            />
+            <span class="h-pieza-meta">
+              <em>FIG. 03 · Edificio gris · galería en L</em>
+              <strong>Área recreativa y de coffee break</strong>
+            </span>
+          </a>
+
+          <a class="h-pieza p-d" href="/recorrido#comedor@amarilla">
+            <img
+              src="/fotos-despues/comedor.jpg"
+              alt="Comedor y sala de estar de la casa amarilla"
+              loading="lazy"
+            />
+            <span class="h-pieza-meta">
+              <em>FIG. 04 · Casa amarilla</em>
+              <strong>Comedor y TV</strong>
+            </span>
+          </a>
+
+          <a class="h-pieza p-e" href="/recorrido#jardin">
+            <img
+              src="/fotos-despues/gazebo.jpg"
+              alt="Gazebo de juegos sociales y huerto en el jardín interno"
+              loading="lazy"
+            />
+            <span class="h-pieza-meta">
+              <em>FIG. 05 · Jardín interno</em>
+              <strong>Gazebo y huerto</strong>
+            </span>
+          </a>
+
+          <a class="h-pieza p-f" href="/recorrido#suite@amarilla">
+            <img
+              src="/fotos-despues/cuarto-vip.jpg"
+              alt="Cuarto privado amueblado con cama, sillón y ventana con cortinas"
+              loading="lazy"
+            />
+            <span class="h-pieza-meta">
+              <em>FIG. 06 · Casa amarilla</em>
+              <strong>Cuartos privados</strong>
+            </span>
+          </a>
         </div>
       </div>
     </section>
-    <script>
-      document.querySelectorAll('.ad').forEach((el) => {
-        const r = el.querySelector('input'); const a = el.querySelector('.ad-antes'); const l = el.querySelector('.ad-linea');
-        r?.addEventListener('input', () => { a.style.clipPath = `inset(0 ${100 - r.value}% 0 0)`; l.style.left = `${r.value}%`; r.setAttribute('aria-valuetext', `${r.value} % de la foto de hoy`); });
-      });
-    </script>
 
-    <section class="seccion" id="espacios">
-      <div class="container">
-        <h2>Los espacios</h2>
-        <p class="lead">Así quedarán las áreas principales. Cada imagen abre ese espacio en el recorrido 3D.</p>
-        <div class="espacios">
-          <a class="espacio" href="/recorrido#hosp@gris"><img src="/fotos-despues/hospitalizacion.jpg" alt="Sala de personas encamadas con camas de hospital" loading="lazy" /><div><h3>Personas encamadas</h3><p>10 camas con estación de enfermería</p></div></a>
-          <a class="espacio" href="/recorrido#comedor@amarilla"><img src="/fotos-despues/comedor.jpg" alt="Comedor de la casa amarilla" loading="lazy" /><div><h3>Comedor y TV</h3><p>Casa amarilla</p></div></a>
-          <a class="espacio" href="/recorrido#galeria@gris"><img src="/fotos-despues/refrigerios.jpg" alt="Área de coffee break del piso alto" loading="lazy" /><div><h3>Área de coffee break</h3><p>Edificio gris, piso alto</p></div></a>
-          <a class="espacio" href="/recorrido#terraza@gris"><img src="/fotos-despues/terraza.jpg" alt="Terraza del piso alto" loading="lazy" /><div><h3>Terraza al aire libre</h3><p>Para las personas que deambulan o caminan</p></div></a>
-          <a class="espacio" href="/recorrido#calle"><img src="/fotos-reales/fachada-reloj.jpg" alt="Fachada de la casa amarilla" loading="lazy" /><div><h3>Entrada</h3><p>Portón eléctrico y cerca perimetral</p></div></a>
-          <a class="espacio" href="/recorrido#gris-ext"><img src="/fotos-reales/edificio-gris.jpg" alt="Edificio gris" loading="lazy" /><div><h3>Edificio gris</h3><p>Dos niveles, 22 camas</p></div></a>
+    <section class="h-explora" id="explorar">
+      <div class="h-wrap">
+        <div class="h-esp-cab">
+          <div>
+            <p class="h-eyebrow">Explora la propiedad</p>
+            <h2>Recórrela antes de visitarla.</h2>
+          </div>
+          <p class="h-explora-lead">
+            Tres herramientas de inspección técnica y espacial para evaluar la propiedad de forma remota.
+          </p>
+        </div>
+
+        <div class="h-tarjetas">
+          <a class="h-tarjeta" href="/recorrido">
+            <div class="h-tarjeta-img">
+              <img src={imgRecorrido} alt="Vista aérea de los dos edificios y el jardín interno" loading="lazy" />
+            </div>
+            <div class="h-tarjeta-cuerpo">
+              <div class="h-tarjeta-top">
+                <span class="n">01 · MODELO 3D</span>
+                <span class="h-flecha" aria-hidden="true">→</span>
+              </div>
+              <h3>Recorrido 3D</h3>
+              <p>Entre a cada edificio, planta por planta, y recorra la circulación entre ambientes.</p>
+            </div>
+          </a>
+
+          {panos.length > 0 && (
+            <a class="h-tarjeta" href="/360">
+              <div class="h-tarjeta-img">
+                <img src="/fotos-reales/porche-arcos.jpg" alt="Porche con arcos de la casa amarilla" loading="lazy" />
+              </div>
+              <div class="h-tarjeta-cuerpo">
+                <div class="h-tarjeta-top">
+                  <span class="n">02 · PANORÁMICAS</span>
+                  <span class="h-flecha" aria-hidden="true">→</span>
+                </div>
+                <h3>Vista 360°</h3>
+                <p>{panos.length} vistas panorámicas de los interiores amueblados y el jardín.</p>
+              </div>
+            </a>
+          )}
+
+          <a class="h-tarjeta" href="/interiores">
+            <div class="h-tarjeta-img plano">
+              <img src="/avances/plano_gris_pa.png" alt="Plano arquitectónico de la planta alta del edificio gris" loading="lazy" />
+            </div>
+            <div class="h-tarjeta-cuerpo">
+              <div class="h-tarjeta-top">
+                <span class="n">03 · PLANIMETRÍA</span>
+                <span class="h-flecha" aria-hidden="true">→</span>
+              </div>
+              <h3>Interiores y planos</h3>
+              <p>Cada espacio a escala, con medidas, capacidad por ambiente y distribución.</p>
+            </div>
+          </a>
         </div>
       </div>
     </section>
 
-    <section class="seccion inv" id="inversionistas">
-      <div class="container cols">
-        <div>
-          <p class="inv-sup">Para inversionistas</p>
-          <h2>Una residencia lista para operar</h2>
-          <p class="lead">La propiedad se entrega adecuada y equipada según el programa de espacios: residencia permanente, pasadía de 8 a. m. a 5 p. m. y estadías temporales en los cuartos privados.</p>
-          <ul class="lista-plana">
-            <li><span>Expediente</span><span>planos, programa de espacios y personal mínimo</span></li>
-            <li><span>Capacidad</span><span>26 camas en dos edificios</span></li>
-            <li><span>Licencias</span><span>las tramita el comprador</span></li>
+    <section class="h-inv" id="inversionistas">
+      <div class="h-wrap h-inv-grid">
+        <div class="h-inv-info">
+          <p class="h-eyebrow claro">Para inversionistas</p>
+          <h2>Una residencia lista para adecuar y operar.</h2>
+          <p class="h-inv-lead">
+            La propiedad se entrega con la propuesta integral de adecuación según el programa espacial definido. La tramitación de licencias operativas corre por cuenta del comprador.
+          </p>
+          <ul class="h-inv-lista">
+            <li>
+              <span>Modalidad</span>
+              <span>Residencia permanente, pasadía y estadías temporales</span>
+            </li>
+            <li>
+              <span>Capacidad</span>
+              <span>26 camas totales (22 en edificio asistencial y 4 cuartos privados)</span>
+            </li>
+            <li>
+              <span>Expediente</span>
+              <span>Planos, programa de espacios y personal mínimo estimado</span>
+            </li>
+            <li>
+              <span>Ubicación</span>
+              <span>Altos de San Cristóbal, David, Chiriquí, Panamá</span>
+            </li>
+            <li>
+              <span>Recursos</span>
+              <span><a href="/blog">Guías para invertir y jubilarse en Panamá</a></span>
+            </li>
           </ul>
         </div>
-        <div class="inv-caja">
-          <h3>Solicita el expediente completo</h3>
-          <p>Planos, programa de espacios y personal mínimo, o coordina una videollamada o una visita.</p>
+
+        <aside class="h-inv-caja" aria-label="Solicitar expediente técnico">
+          <p class="h-caja-etiqueta">Dossier privado</p>
+          <h3>Solicite el expediente completo</h3>
+          <p>Reciba la ficha técnica o coordine una videollamada o visita privada a la propiedad.</p>
           <FormContacto oscuro />
-        </div>
+        </aside>
       </div>
     </section>
+
     <Pie />
+    </div>
   </main>
 </Base>
 
-<style is:global>
-  .tras-recorrido { position: relative; z-index: 2; background: var(--bg); }
-  .tras-recorrido .seccion:first-child { padding-top: 5rem; }
-  .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.4rem; }
-  .inv { background: var(--verde); color: #fff; }
-  .inv h2, .inv h3 { color: #fff; }
-  .inv .lead { color: rgba(255, 255, 255, 0.85); }
-  .inv-sup { color: var(--ocre); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.8rem; }
-  .inv .lista-plana li { border-color: rgba(255, 255, 255, 0.16); }
-  .inv .lista-plana li span:last-child { color: rgba(255, 255, 255, 0.7); }
-  .inv-caja { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; padding: 1.8rem; }
-  .inv-caja p { color: rgba(255, 255, 255, 0.85); }
-  .inv-caja .muted { color: rgba(255, 255, 255, 0.6); }
-  .inv-caja .btn { background: var(--ocre); color: #17140a !important; }
-  .inv-caja .btn.claro { background: transparent; color: #fff !important; border-color: rgba(255, 255, 255, 0.4); }
-</style>
+<script>
+  // Comparador "Hoy · así quedará": pestañas con precarga doble y línea arrastrable
+  const vista = document.querySelector<HTMLElement>('.h-ad-vista');
+  if (vista) {
+    const marco = vista.querySelector<HTMLElement>('.h-ad-marco')!;
+    const rango = vista.querySelector<HTMLInputElement>('input')!;
+    const antes = vista.querySelector<HTMLImageElement>('.h-ad-antes')!;
+    const despues = vista.querySelector<HTMLImageElement>('.h-ad-despues')!;
+    const cap = vista.querySelector('figcaption')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tokenCarga = 0;
+
+    const fijar = (v: number) => {
+      marco.style.setProperty('--x', `${v}%`);
+      rango.value = String(v);
+    };
+
+    fijar(Number(rango.value));
+    rango.addEventListener('input', () => fijar(Number(rango.value)));
+
+    const precargar = (src: string) =>
+      new Promise<void>((resolve) => {
+        const img = new Image();
+        img.src = src;
+        if (img.complete) {
+          resolve();
+          return;
+        }
+        img.onload = () => img.decode().catch(() => {}).finally(resolve);
+        img.onerror = () => resolve();
+      });
+
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.h-ad-lista button'));
+    tabs.forEach((b, idx) => {
+      b.addEventListener('keydown', (e) => {
+        let nextIdx: number | null = null;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          nextIdx = (idx + 1) % tabs.length;
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        } else if (e.key === 'Home') {
+          nextIdx = 0;
+        } else if (e.key === 'End') {
+          nextIdx = tabs.length - 1;
+        }
+        if (nextIdx === null) return;
+        e.preventDefault();
+        const next = tabs[nextIdx];
+        next.focus();
+        next.click();
+      });
+
+      b.addEventListener('click', () => {
+        if (b.getAttribute('aria-selected') === 'true') return;
+        tabs.forEach((x) => {
+          const sel = x === b;
+          x.setAttribute('aria-selected', String(sel));
+          x.tabIndex = sel ? 0 : -1;
+        });
+        b.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+
+        const f = b.dataset.f!;
+        const t = b.dataset.t!;
+        const d = b.dataset.d!;
+        const srcDespues = `/fotos-despues/${f}.jpg`;
+        const srcAntes = `/fotos-antes/${f}.jpg`;
+        const ticket = ++tokenCarga;
+
+        marco.classList.add('cambia');
+        Promise.all([precargar(srcDespues), precargar(srcAntes)]).then(() => {
+          if (ticket !== tokenCarga) return;
+          despues.src = srcDespues;
+          despues.alt = `${t}, propuesta adecuada`;
+          antes.src = srcAntes;
+          antes.alt = `${t}, estado actual`;
+
+          cap.textContent = '';
+          const titulo = document.createElement('strong');
+          titulo.textContent = t;
+          const desc = document.createElement('span');
+          desc.textContent = d;
+          cap.append(titulo, desc);
+
+          fijar(50);
+          requestAnimationFrame(() => marco.classList.remove('cambia'));
+        });
+      });
+    });
+  }
+
+  // Aparición progresiva sin layout thrash
+  const io = new IntersectionObserver(
+    (es) =>
+      es.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visto');
+          io.unobserve(e.target);
+        }
+      }),
+    { threshold: 0.12 },
+  );
+  document
+    .querySelectorAll('.h-statement, .h-datos > div, .h-pieza, .h-tarjeta, .h-ad-vista')
+    .forEach((el) => {
+      el.classList.add('aparece');
+      io.observe(el);
+    });
+</script>

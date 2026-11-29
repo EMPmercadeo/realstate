@@ -1,0 +1,770 @@
+---
+// Portada: sobrevuelo renderizado en Twinmotion que avanza con el scroll (secuencia de cuadros en un canvas).
+// Cuadros: web/public/hero/d (escritorio 1280x720) y web/public/hero/m (celular 600x800), de docs/video/frames_hero.py
+import { listarPublicos } from '@/data/existentes';
+import MenuSitio from '@/components/MenuSitio.astro';
+import { MENU, enlaceContacto } from '@/data/sitio';
+
+const cuadrosD = listarPublicos('hero/d').filter((f) => f.endsWith('.webp'));
+const n = cuadrosD.length || 120;
+const tienePosterWebp = cuadrosD.includes('/hero/d/000.webp');
+
+const capitulos = [
+  {
+    de: 0.0,
+    a: 0.21,
+    eyebrow: 'David, Chiriquí · Panamá',
+    titulo: 'Residencia Altos de San Cristóbal',
+    texto: 'Un campus residencial de 2.500 m² proyectado para el cuidado y retiro de adultos mayores.',
+    h1: true,
+    pos: 'izq',
+  },
+  {
+    de: 0.27,
+    a: 0.49,
+    eyebrow: '01 · Arquitectura y entorno',
+    titulo: 'Dos edificios alrededor de un jardín privado.',
+    texto: 'Casa frontal amarilla y edificio asistencial gris en un terreno cercado con portones eléctricos.',
+    pos: 'der',
+  },
+  {
+    de: 0.55,
+    a: 0.77,
+    eyebrow: '02 · Programa de espacios',
+    titulo: '26 camas, cuartos privados y bienestar exterior.',
+    texto: 'Áreas para personas encamadas, movilidad reducida, terapia con familiares, gazebo y tina de hidroterapia.',
+    pos: 'izq',
+  },
+  {
+    de: 0.83,
+    a: 1.01,
+    eyebrow: '03 · Tesis de inversión',
+    titulo: 'Llave en mano, lista para adecuar y operar.',
+    texto: 'Consulte el dossier técnico con planos a escala, programa espacial y personal operativo estimado.',
+    cta: true,
+    pos: 'izq',
+  },
+] as const;
+---
+<section class="hs" id="inicio" data-n={n} data-frames={cuadrosD.length > 0 ? '1' : '0'} aria-label="Sobrevuelo de la propiedad">
+  <div class="hs-pin">
+    <canvas class="hs-canvas" aria-hidden="true"></canvas>
+    <picture>
+      {tienePosterWebp && <source media="(max-aspect-ratio: 95/100)" srcset="/hero/m/000.webp" />}
+      <img
+        class="hs-poster"
+        src={tienePosterWebp ? '/hero/d/000.webp' : '/clips/poster.jpg'}
+        alt="Vista aérea de la Residencia Altos de San Cristóbal, con el edificio gris, el jardín interno y la casa amarilla"
+        fetchpriority="high"
+        loading="eager"
+        decoding="sync"
+        onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/clips/poster.jpg';const p=this.parentElement;if(p)p.querySelectorAll('source').forEach((s)=>s.remove());}"
+      />
+    </picture>
+    <div class="hs-velo" aria-hidden="true"></div>
+
+    <header class="hs-top">
+      <a class="hs-marca" href="/">
+        <span class="hs-sello" aria-hidden="true"></span>
+        <span><small>Residencia</small>Altos de San Cristóbal</span>
+      </a>
+      <nav class="hs-nav" aria-label="Principal">
+        {MENU.filter((m) => !m.href.startsWith('/#')).map((m) => <a href={m.href}>{m.t}</a>)}
+      </nav>
+      <div class="hs-der">
+        <a class="hs-cta" href={enlaceContacto()}>Solicitar dossier</a>
+        <div class="hs-menu"><MenuSitio /></div>
+      </div>
+    </header>
+
+    {capitulos.map((c, i) => (
+      <article
+        class:list={['hs-cap', `hs-cap-${c.pos}`, { 'hs-cap-1': i === 0 }]}
+        data-de={c.de}
+        data-a={c.a}
+        data-idx={i}
+      >
+        <p class="hs-eyebrow">{c.eyebrow}</p>
+        {'h1' in c && c.h1 ? <h1 class="hs-titulo">{c.titulo}</h1> : <h2 class="hs-titulo">{c.titulo}</h2>}
+        <p class="hs-texto">{c.texto}</p>
+        {'cta' in c && c.cta && (
+          <div class="hs-botones">
+            <a class="hs-btn hs-btn-p" href={enlaceContacto()}>Solicitar expediente</a>
+            <a class="hs-btn hs-btn-g" href="/recorrido">Recorrido 3D</a>
+          </div>
+        )}
+      </article>
+    ))}
+
+    <div class="hs-pie">
+      <div class="hs-progreso-wrap">
+        <span class="hs-cap-ind" aria-live="polite">01 / 04</span>
+        <div class="hs-progreso" aria-hidden="true"><span></span></div>
+      </div>
+      <p class="hs-guia" aria-hidden="true">Desplazar para recorrer</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import Lenis from 'lenis';
+
+  (() => {
+    const root = document.querySelector<HTMLElement>('.hs');
+    if (!root) return;
+
+    const pin = root.querySelector<HTMLElement>('.hs-pin')!;
+    const canvas = root.querySelector<HTMLCanvasElement>('.hs-canvas')!;
+    const poster = root.querySelector<HTMLImageElement>('.hs-poster')!;
+    const caps = Array.from(root.querySelectorAll<HTMLElement>('.hs-cap'));
+    const barra = root.querySelector<HTMLElement>('.hs-progreso span')!;
+    const ind = root.querySelector<HTMLElement>('.hs-cap-ind')!;
+    const guia = root.querySelector<HTMLElement>('.hs-guia')!;
+    const top = root.querySelector<HTMLElement>('.hs-top')!;
+    const N = Number(root.dataset.n) || 120;
+    const tieneFrames = root.dataset.frames === '1';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ctx = canvas.getContext('2d')!;
+
+    let juego = '';
+    let gen = 0;
+    let cuadros: (HTMLImageElement | null)[] = [];
+    let actual = 0;
+    let objetivo = 0;
+    let ultimo = -1;
+    let ultimoU = -1;
+    let capActivo = -1;
+    let activo = true;
+    let total = Math.max(1, root.offsetHeight - innerHeight);
+
+    const pad = (i: number) => String(i).padStart(3, '0');
+
+    function cargar() {
+      if (reduce) return;
+      const j = innerWidth / innerHeight < 0.95 ? 'm' : 'd';
+      if (j === juego) return;
+      juego = j;
+      const ticket = ++gen;
+      cuadros = new Array(N).fill(null);
+
+      // Carga progresiva por pasadas [8, 4, 2, 1]: primero estructura general del sobrevuelo, luego detalle
+      const orden: number[] = [];
+      for (const paso of [8, 4, 2, 1]) {
+        for (let i = 0; i < N; i += paso) {
+          if (!orden.includes(i)) orden.push(i);
+        }
+      }
+
+      const lanzarCola = (inicioIdx: number) => {
+        let activos = 0;
+        let k = inicioIdx;
+        const siguiente = () => {
+          if (ticket !== gen) return;
+          while (activos < 6 && k < orden.length) {
+            const i = orden[k++];
+            activos++;
+            const im = new Image();
+            im.decoding = 'async';
+            im.onload = () => {
+              if (ticket !== gen) return;
+              cuadros[i] = im;
+              activos--;
+              if (i === 0 || Math.abs(i - actual) < 3) dibujar(true);
+              siguiente();
+            };
+            im.onerror = () => {
+              if (ticket !== gen) return;
+              activos--;
+              siguiente();
+            };
+            im.src = `/hero/${j}/${pad(i)}.webp`;
+          }
+        };
+        siguiente();
+      };
+
+      if (tieneFrames) {
+        lanzarCola(0);
+      } else {
+        // Sonda del primer cuadro para evitar 404 masivos si la secuencia aún no fue generada
+        const sonda = new Image();
+        sonda.decoding = 'async';
+        sonda.onload = () => {
+          if (ticket !== gen) return;
+          cuadros[0] = sonda;
+          dibujar(true);
+          lanzarCola(1);
+        };
+        sonda.src = `/hero/${j}/${pad(0)}.webp`;
+      }
+    }
+
+    function cercano(i: number) {
+      for (let d = 0; d < N; d++) {
+        if (cuadros[i - d]) return cuadros[i - d];
+        if (cuadros[i + d]) return cuadros[i + d];
+      }
+      return null;
+    }
+
+    function tam() {
+      total = Math.max(1, root.offsetHeight - innerHeight);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const w = Math.round(pin.clientWidth * dpr);
+      const h = Math.round(pin.clientHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        ultimo = -1;
+        dibujar(true);
+      }
+    }
+
+    function dibujar(forzar = false) {
+      const i = Math.max(0, Math.min(N - 1, Math.round(actual)));
+      if (!forzar && i === ultimo) return;
+      const im = cercano(i);
+      if (!im) return;
+      ultimo = i;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
+      const w = im.naturalWidth * s;
+      const h = im.naturalHeight * s;
+      ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+      if (poster.style.opacity !== '0') poster.style.opacity = '0';
+    }
+
+    function progreso() {
+      const r = root.getBoundingClientRect();
+      return Math.max(0, Math.min(1, -r.top / total));
+    }
+
+    function capas(u: number) {
+      if (Math.abs(u - ultimoU) < 0.0005) return;
+      ultimoU = u;
+
+      let idxActual = 0;
+      for (let k = 0; k < caps.length; k++) {
+        const c = caps[k];
+        const de = Number(c.dataset.de);
+        const a = Number(c.dataset.a);
+        const ent = Math.min(1, (u - de) / 0.055 + (de === 0 ? 1 : 0));
+        const sal = a >= 1 ? 1 : Math.min(1, (a - u) / 0.055);
+        const v = Math.max(0, Math.min(ent, sal));
+        c.style.opacity = String(v);
+        c.style.transform = `translate3d(0, ${(1 - v) * 14}px, 0)`;
+        c.style.visibility = v > 0.01 ? 'visible' : 'hidden';
+        if (u >= de - 0.02) idxActual = k;
+      }
+
+      if (idxActual !== capActivo) {
+        capActivo = idxActual;
+        ind.textContent = `${String(idxActual + 1).padStart(2, '0')} / ${String(caps.length).padStart(2, '0')}`;
+      }
+
+      barra.style.transform = `scaleX(${u})`;
+      guia.style.opacity = String(Math.max(0, 1 - u * 10));
+      const fuera = u > 0.99;
+      top.classList.toggle('hs-top-activa', u > 0.03 && !fuera);
+      top.classList.toggle('hs-top-fuera', fuera);
+      top.toggleAttribute('inert', fuera);
+    }
+
+    if (!reduce) {
+      const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: true });
+      let lastTime = performance.now();
+
+      const bucle = (now: number) => {
+        lenis.raf(now);
+        const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
+        lastTime = now;
+
+        if (activo) {
+          const u = progreso();
+          objetivo = u * (N - 1);
+          const alpha = 1 - Math.exp(-7.5 * dt);
+          actual += (objetivo - actual) * alpha;
+          if (Math.abs(objetivo - actual) < 0.005) actual = objetivo;
+          dibujar();
+          capas(u);
+        }
+        requestAnimationFrame(bucle);
+      };
+
+      const ioHero = new IntersectionObserver(
+        (entries) => {
+          activo = entries[0]?.isIntersecting ?? true;
+        },
+        { rootMargin: '120px 0px' },
+      );
+      ioHero.observe(root);
+
+      tam();
+      actual = objetivo = progreso() * (N - 1);
+      cargar();
+
+      let tResize = 0;
+      addEventListener('resize', () => {
+        clearTimeout(tResize);
+        tResize = window.setTimeout(() => {
+          cargar();
+          tam();
+        }, 120);
+      });
+      requestAnimationFrame(bucle);
+    }
+  })();
+</script>
+
+<style>
+  .hs {
+    position: relative;
+    height: 440vh;
+    height: 440svh;
+    background: #14201A;
+    color: #F4EFE6;
+  }
+  .hs-pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .hs-pin picture {
+    display: contents;
+  }
+  .hs-canvas,
+  .hs-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    display: block;
+  }
+  .hs-canvas {
+    z-index: 1;
+  }
+  .hs-poster {
+    z-index: 2;
+    pointer-events: none;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hs-velo {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(20, 32, 26, 0.46) 0%,
+        rgba(20, 32, 26, 0) 24%,
+        rgba(20, 32, 26, 0) 60%,
+        rgba(20, 32, 26, 0.72) 100%
+      ),
+      radial-gradient(
+        ellipse at 14% 88%,
+        rgba(20, 32, 26, 0.48) 0%,
+        rgba(20, 32, 26, 0) 56%
+      ),
+      radial-gradient(
+        ellipse at 86% 88%,
+        rgba(20, 32, 26, 0.5) 0%,
+        rgba(20, 32, 26, 0) 54%
+      );
+  }
+
+  /* Barra superior editorial */
+  .hs-top {
+    position: absolute;
+    z-index: 5;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.35rem clamp(1.25rem, 4.5vw, 4rem);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hs-top.hs-top-activa {
+    background-color: rgba(20, 32, 26, 0.56);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom-color: rgba(244, 239, 230, 0.14);
+  }
+  .hs-top.hs-top-fuera {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+    pointer-events: none;
+  }
+
+  .hs-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    text-decoration: none;
+    color: #F4EFE6;
+  }
+  .hs-marca span:last-child {
+    display: grid;
+    font-family: var(--serif);
+    font-size: 1.18rem;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+  .hs-marca small {
+    font-family: var(--font);
+    font-size: 0.625rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #D4B982;
+    margin-bottom: 0.22rem;
+  }
+  .hs-sello {
+    width: 28px;
+    height: 34px;
+    border-radius: 14px 14px 2px 2px;
+    border: 1px solid rgba(244, 239, 230, 0.72);
+    position: relative;
+    flex: none;
+  }
+  .hs-sello::after {
+    content: '';
+    position: absolute;
+    inset: 7px 7px 0;
+    border-radius: 8px 8px 0 0;
+    background: #C5A46D;
+    opacity: 0.9;
+  }
+
+  .hs-nav {
+    display: flex;
+    gap: clamp(1.4rem, 2.4vw, 2.4rem);
+  }
+  .hs-nav a {
+    color: rgba(244, 239, 230, 0.88);
+    text-decoration: none;
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    position: relative;
+    transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hs-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 1px;
+    background: #D4B982;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hs-nav a:hover {
+    color: #F4EFE6;
+  }
+  .hs-nav a:hover::after {
+    transform: scaleX(1);
+  }
+
+  .hs-der {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .hs-cta {
+    color: #14201A;
+    background: #F4EFE6;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.76rem 1.35rem;
+    border-radius: 2px;
+    transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s;
+  }
+  .hs-cta:hover {
+    background: #D4B982;
+    color: #14201A;
+  }
+  .hs-menu {
+    display: none;
+  }
+  .hs-menu :global(.menu summary) {
+    background: rgba(20, 32, 26, 0.45);
+    color: #F4EFE6;
+    border: 1px solid rgba(244, 239, 230, 0.32);
+    border-radius: 2px;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Capítulos editoriales perimetrales (centro arquitectónico siempre despejado) */
+  .hs-cap {
+    position: absolute;
+    z-index: 4;
+    bottom: clamp(4.75rem, 11vh, 7.25rem);
+    max-width: min(35rem, 88vw);
+    opacity: 0;
+    visibility: hidden;
+    will-change: opacity, transform;
+  }
+  .hs-cap-izq {
+    left: clamp(1.25rem, 5vw, 4.5rem);
+  }
+  .hs-cap-der {
+    right: clamp(1.25rem, 5vw, 4.5rem);
+    text-align: right;
+  }
+  .hs-cap-der .hs-texto {
+    margin-left: auto;
+  }
+  .hs-cap-1 {
+    opacity: 1;
+    visibility: visible;
+    max-width: min(40rem, 90vw);
+  }
+
+  .hs-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #D4B982;
+    margin: 0 0 0.9rem;
+    font-weight: 500;
+  }
+  .hs-titulo {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2rem, 4.2vw, 3.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    margin: 0 0 0.9rem;
+    color: #F4EFE6;
+    text-shadow: 0 2px 24px rgba(10, 18, 14, 0.35);
+    font-variation-settings: 'opsz' 144;
+  }
+  .hs-cap-1 .hs-titulo {
+    font-size: clamp(2.45rem, 5.4vw, 4.85rem);
+  }
+  .hs-texto {
+    font-size: clamp(0.975rem, 1.25vw, 1.125rem);
+    line-height: 1.55;
+    color: rgba(244, 239, 230, 0.9);
+    max-width: 44ch;
+    margin: 0;
+  }
+  .hs-botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.6rem;
+  }
+  .hs-btn {
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.9rem 1.6rem;
+    border-radius: 2px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s, border-color 0.3s;
+  }
+  .hs-btn-p {
+    background: #D4B982;
+    color: #14201A;
+  }
+  .hs-btn-p:hover {
+    background: #F4EFE6;
+  }
+  .hs-btn-g {
+    color: #F4EFE6;
+    border: 1px solid rgba(244, 239, 230, 0.48);
+  }
+  .hs-btn-g:hover {
+    background: rgba(244, 239, 230, 0.12);
+    border-color: #F4EFE6;
+  }
+
+  /* Barra de progreso + indicador de capítulo */
+  .hs-pie {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 clamp(1.25rem, 5vw, 4.5rem) clamp(1.5rem, 3.5vh, 2.25rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .hs-progreso-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 0 1 320px;
+  }
+  .hs-cap-ind {
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: #D4B982;
+    white-space: nowrap;
+  }
+  .hs-progreso {
+    flex: 1;
+    height: 1.5px;
+    background: rgba(244, 239, 230, 0.22);
+    overflow: hidden;
+  }
+  .hs-progreso span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #D4B982;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .hs-guia {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(244, 239, 230, 0.82);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .hs-guia::after {
+    content: '';
+    width: 1px;
+    height: 30px;
+    background: linear-gradient(rgba(212, 185, 130, 0.9), rgba(212, 185, 130, 0));
+    animation: hs-baja 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes hs-baja {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  @media (max-width: 960px) {
+    .hs-nav,
+    .hs-cta {
+      display: none;
+    }
+    .hs-menu {
+      display: block;
+    }
+    .hs {
+      height: 300vh;
+      height: 300svh;
+    }
+    .hs-velo {
+      background: linear-gradient(
+        180deg,
+        rgba(20, 32, 26, 0.5) 0%,
+        rgba(20, 32, 26, 0) 26%,
+        rgba(20, 32, 26, 0.08) 46%,
+        rgba(20, 32, 26, 0.82) 100%
+      );
+    }
+    .hs-cap {
+      bottom: 4.5rem;
+      left: clamp(1.25rem, 5vw, 3rem);
+      right: clamp(1.25rem, 5vw, 3rem);
+      text-align: left;
+    }
+    .hs-cap-der .hs-texto {
+      margin-left: 0;
+    }
+    .hs-guia {
+      display: none;
+    }
+    .hs-progreso-wrap {
+      flex-basis: 100%;
+    }
+  }
+
+  @media (max-height: 520px) {
+    .hs-top {
+      padding: 0.75rem clamp(1.25rem, 4.5vw, 4rem);
+    }
+    .hs-cap {
+      bottom: clamp(2.75rem, 8vh, 4rem);
+    }
+    .hs-eyebrow {
+      margin-bottom: 0.4rem;
+    }
+    .hs-titulo {
+      font-size: clamp(1.45rem, 4.5vh, 2.3rem);
+      margin-bottom: 0.45rem;
+    }
+    .hs-cap-1 .hs-titulo {
+      font-size: clamp(1.65rem, 5.2vh, 2.65rem);
+    }
+    .hs-texto {
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+    .hs-botones {
+      margin-top: 0.85rem;
+    }
+    .hs-btn {
+      padding: 0.65rem 1.2rem;
+    }
+    .hs-pie {
+      padding-bottom: 0.85rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hs {
+      height: auto;
+    }
+    .hs-pin {
+      position: relative;
+      height: auto;
+      min-height: 100svh;
+      padding: 6.5rem clamp(1.25rem, 5vw, 4.5rem) 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 1.75rem;
+    }
+    .hs-cap {
+      position: static;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
+      max-width: 42rem;
+      text-align: left;
+    }
+    .hs-cap-der .hs-texto {
+      margin-left: 0;
+    }
+    .hs-cap:not(.hs-cap-1) {
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(244, 239, 230, 0.16);
+    }
+    .hs-pie {
+      display: none;
+    }
+    .hs-guia::after {
+      animation: none;
+    }
+  }
+</style>

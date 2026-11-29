@@ -1,0 +1,412 @@
+================================================================================
+GUIA TECNICA Y EDITORIAL UI/UX: LUXURY REAL ESTATE Y HOSPITALIDAD BOUTIQUE
+Proyecto: Residencia Altos de San Cristobal (realstatepanama.com)
+Destino de aplicacion: Portada (index.astro, HeroScroll.astro, home.css)
+Fecha de compilacion: 2026-11-29
+Fuentes base: Inspeccion directa de CSS/DOM en produccion (aman.com, belmond.com,
+aubergeresorts.com), estandar W3C WCAG 2.1, especificaciones proyecto (CLAUDE.md,
+docs/contexto-proyecto.md).
+================================================================================
+
+NOTA EPISTEMICA (HECHOS VERIFICADOS VS. RECOMENDACIONES DE DISENO)
+- [VERIFICADO] Datos extraidos directamente del HTML/CSS en produccion de
+  aman.com (2026-11-29), belmond.com (2026-11-29) y aubergeresorts.com
+  (2026-11-29), calculos matematicos de luminancia relativa WCAG 2.1, y reglas
+  de negocio/nomenclatura en CLAUDE.md y docs/contexto-proyecto.md.
+- [HIPOTESIS / RECOMENDACION] Decisiones de diseno propuestas para adaptar esos
+  patrones al contexto especifico de venta llave en mano a inversionistas en
+  David Sur, Chiriqui (US$600.000 tal como esta / ~US$800.000 adecuado).
+
+
+--------------------------------------------------------------------------------
+0. QUE HACE UN ESPECIALISTA DE PRIMER NIVEL EN REAL ESTATE DE LUJO Y RETIRO
+--------------------------------------------------------------------------------
+Un director de arte y front-end architect especializado en hospitalidad boutique
+(Aman, Belmond, Auberge, Six Senses) y bienes raices institucionales no disena
+"paginas de propiedades" con fichas de portales inmobiliarios; disena un
+DOSSIER ARQUITECTONICO DIGITAL:
+
+1) Sustituye el ruido comercial por respiracion espacial (whitespace >= 25-35%
+   del viewport) y ritmo editorial asimetrico. La percepcion de valor en
+   activos de US$800k+ nace de la contencion visual, no de la densidad de cajas.
+2) Separa estrictamente la fotografia/render (libre de texto denso o bordes
+   gruesos) de la capa tipografica de datos (cifras tabulares, ficha tecnica).
+3) En proyectos de retiro/hospitalidad asistida, evita la estetica clinica
+   (blanco hospital #FFFFFF puro, azul medico saturado, iconos de cruz/estetos-
+   copio) y la reemplaza por calidez residencial de club privado y naturaleza:
+   marfil calido, piedra caliza, verde bosque y bronce apagado.
+4) Para compradores inversionistas extranjeros (tesis Chiriqui: costo de vida y
+   operacion menor que EE. UU.), equilibra la narrativa sensorial del entorno
+   con transparencia operativa y juridica (capacidad real 26 residentes,
+   desglose de adecuaciones, responsabilidad de licencias clara).
+
+
+--------------------------------------------------------------------------------
+1. PALETA CROMATICA ARQUITECTONICA EDITORIAL (CON VERIFICACION WCAG AA)
+--------------------------------------------------------------------------------
+[VERIFICADO - Referencias de produccion]
+- aman.com utiliza superficies marfil/piedra calida (#f3eee7, #e6e2db, #dad9d7),
+  tinta carbon suave (#313131, no negro puro #000 como cuerpo principal) y
+  acentos bronce/arena (#b38b5b) junto con gris mineral (#82847f).
+- belmond.com utiliza verde bosque/salvia profundo (#546758), oliva suave
+  (#B7C194), dorado antiguo (#E2C679) y bronce terroso (#715845).
+- aubergeresorts.com utiliza acento dorado tenue (#e6cf87) sobre neutros
+  grafito (#515052, #949292).
+
+[RECOMENDACION - Sistema de tokens CSS para home.css]
+Regla clave: evitar blanco clinico (#FFFFFF) como lienzo general y negro puro
+(#000000) para texto corrido. Usar tokens semanticos listos para :root:
+
+  :root {
+    /* Fondos y superficies (Marfil / Piedra calida) */
+    --bg-canvas:        #F4EFE6; /* Marfil calido principal (lienzo editorial) */
+    --bg-stone:         #EAE3D5; /* Piedra caliza suave (secciones alternas) */
+    --bg-stone-deep:    #DFD6C5; /* Superficie hundida / bordes sutiles */
+    --bg-paper:         #FAF7F2; /* Papel fino (solo bloques de dossier/tabla) */
+
+    /* Verde bosque / oliva profundo (Autoridad botanica y retiro) */
+    --forest-900:       #14201A; /* Dosel nocturno (hero fallback / footer) */
+    --forest-800:       #1C3128; /* Verde bosque profundo (bandas oscuras/CTA) */
+    --olive-700:        #2B3E34; /* Oliva arquitectonico (estados hover/hover CTA) */
+    --sage-muted:       #525951; /* Gris salvia para captions y metadatos */
+
+    /* Tintas de lectura */
+    --ink-primary:      #1E241E; /* Carbon organico con subtono verde */
+    --ink-secondary:    #2C332C; /* Cuerpo de lectura prolongada */
+    --ink-muted:        #5A554C; /* Piedra oscura para etiquetas secundarias */
+
+    /* Acentos bronce / oro apagado */
+    --bronze-text:      #7A5B2E; /* Bronce oscuro accesible sobre marfil */
+    --bronze-rich:      #8E6C3A; /* Bronce arquitectonico (solo texto >=18px/UI) */
+    --gold-muted:       #C5A46D; /* Oro apagado para texto/iconos sobre bosque */
+    --gold-champagne:   #D4B982; /* Oro champagne sobre --forest-900 */
+
+    /* Lineas divisorias (hairlines tipo plano arquitectonico) */
+    --border-hairline:  rgba(30, 36, 30, 0.14);
+    --border-light:     rgba(244, 239, 230, 0.18);
+  }
+
+[VERIFICADO - Matriz de contraste W3C WCAG 2.1 (Luminancia Relativa)]
+Umbrales normativos: >= 4.5:1 texto normal (AA), >= 3.0:1 texto grande (>=18pt /
+24px normal o >=14pt / 18.67px bold) y componentes UI; >= 7.0:1 nivel AAA.
+
+  Par (Texto / Fondo)                   Ratio   Cumplimiento WCAG 2.1
+  ------------------------------------  ------  -------------------------------
+  #1E241E sobre #F4EFE6 (ink/canvas)    13.82:1 Pasa AAA (texto normal y grande)
+  #2C332C sobre #F4EFE6 (body/canvas)   11.34:1 Pasa AAA (texto normal y grande)
+  #5A554C sobre #F4EFE6 (muted/canvas)   6.46:1 Pasa AA (normal) / casi AAA
+  #525951 sobre #F4EFE6 (sage/canvas)    6.31:1 Pasa AA (normal)
+  #1E241E sobre #EAE3D5 (ink/stone)     12.40:1 Pasa AAA
+  #1C3128 sobre #F4EFE6 (forest/canvas) 12.07:1 Pasa AAA
+  #F4EFE6 sobre #1C3128 (ivory/forest)  12.07:1 Pasa AAA
+  #F4EFE6 sobre #14201A (ivory/canopy)  14.65:1 Pasa AAA
+  #2B3E34 sobre #F4EFE6 (olive/canvas)   9.96:1 Pasa AAA
+  #7A5B2E sobre #F4EFE6 (bronze/canvas)  5.45:1 Pasa AA texto normal (USAR AQUI)
+  #8E6C3A sobre #F4EFE6 (rich/canvas)    4.21:1 SOLO texto grande (>=24px) o iconos
+  #C5A46D sobre #1C3128 (gold/forest)    5.86:1 Pasa AA texto normal sobre oscuro
+  #D4B982 sobre #14201A (champ/canopy)   8.84:1 Pasa AAA sobre fondo canopy
+
+Caso limite critico: nunca usar #B38B5B o #C5A46D como texto pequeno sobre fondo
+marfil #F4EFE6 (su contraste cae por debajo de 3:1). Para texto pequeno bronce
+sobre marfil usar siempre --bronze-text (#7A5B2E, 5.45:1).
+
+
+--------------------------------------------------------------------------------
+2. SISTEMA TIPOGRAFICO EDITORIAL Y ESCALAS FLUIDAS
+--------------------------------------------------------------------------------
+[VERIFICADO - Patrones de referencia en produccion]
+- aman.com combina serif editorial de alto contraste/caligrafia ("Lyon Display
+  Web", "Calligraph810", "Spectral") con sans humanista limpia ("WhitneyBook",
+  "WhitneySSm", "SuisseBP"), escalada mediante clamp() fluido, e.g.
+  clamp(1.75rem, 3.5vw, 3.5rem) y clamp(2rem, 3.2vw, 3.5rem), con tracking
+  amplio en micro-etiquetas (.05rem a .142rem / 0.05em a 0.09em) y line-height
+  compacto en display (1.0 - 1.2) y abierto en cuerpo (1.45 - 1.57).
+- belmond.com empareja "Sebenta" (serif editorial) con "Gotham ScreenSmart"
+  (sans geometrica optimizada para pantalla).
+- aubergeresorts.com empareja "Financier Light" (serif financiera/editorial de
+  trazo fino, ideal para tesis de inversion) con "CentraNo1" (sans geometrica).
+
+[RECOMENDACION - Fuentes web gratuitas/auto-hospedables equivalentes para Astro]
+Para rendimiento instantaneo (FOUT minimo, preload WOFF2 local) y estetica
+equivalente a Financier/Lyon/Sebenta + Whitney/Gotham/Suisse:
+
+  1) Display / Titulares editoriales (--font-serif):
+     Opcion A (Maxima elegancia arquitectonica): "Cormorant Garamond" (pesos
+     400 Regular, 500 Medium, 400 Italic para enfasis editorial) o "Newsreader"
+     (optical size nativo, excelente legibilidad en web a todos los tamanos).
+     Opcion B (Mas sobria y financiera): "Instrument Serif" (solo 400 + Italic
+     para H1/H2 de alto impacto) combinada con "Newsreader" en subtitulos.
+     Stack: 'Cormorant Garamond', 'Newsreader', Georgia, serif;
+
+  2) Cuerpo / Datos / Navegacion (--font-sans):
+     "Plus Jakarta Sans" o "Inter" (humanista/neogrotesca neutra con soporte
+     nativo de `font-variant-numeric: tabular-nums lining-nums` para cifras).
+     Stack: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+
+  3) Cifras / Indices de plano (--font-mono, opcional y muy dosificada):
+     "IBM Plex Mono" o tabular-nums en --font-sans exclusivamente para cotas
+     de plano (01 / 04, m2, coordenadas).
+
+[RECOMENDACION - Escala fluida clamp(), tracking y leading]
+Base: 1rem = 16px (viewport fluido de 375px a 1440px).
+
+  Rol tipografico     font-size (clamp)                 line-height  letter-spacing
+  ------------------  --------------------------------  -----------  --------------
+  Hero Display (H1)   clamp(2.5rem, 5.2vw, 4.75rem)     1.04         -0.025em
+  Seccion H2 (Serif)  clamp(1.875rem, 3.4vw, 3.25rem)   1.12         -0.02em
+  Subtitulo H3        clamp(1.375rem, 2.1vw, 2.0rem)    1.22         -0.01em
+  Metrica KPI (Serif) clamp(2.25rem, 3.8vw, 3.5rem)     1.00         -0.02em
+  Lead / Editorial    clamp(1.0625rem, 1.35vw, 1.25rem) 1.55          0.00em
+  Cuerpo base (Sans)  clamp(0.9375rem, 1vw, 1.0625rem)  1.65          0.005em
+  Eyebrow / Capitulo  0.75rem (12px) uppercase          1.30          0.14em - 0.18em
+  Micro-caption/Legal 0.8125rem (13px)                  1.45          0.02em
+
+Reglas tipograficas estrictas:
+- Ancho de linea optimo (measure): max-width: 62ch para prosa editorial y
+  max-width: 46ch para subtitulos bajo H1. Evitar bloques que superen 70ch.
+- Usar `font-variant-numeric: tabular-nums lining-nums;` en todas las metricas
+  (US$600.000, US$800.000, 2.500 m2, 26 residentes) para alinear tablas y KPIs.
+- Cursiva editorial puntual en 1-2 palabras clave del titular serif (ej.
+  "Una residencia *llave en mano* en las tierras altas de Chiriqui") aporta
+  autoridad editorial de revista (Architectural Digest / Aman Journal).
+
+
+--------------------------------------------------------------------------------
+3. ARQUITECTURA EXACTA DEL HERO CON VIDEO AL SCROLL (HeroScroll.astro)
+--------------------------------------------------------------------------------
+El Hero debe sentirse como una camara cinematografica que recorre la propiedad,
+nunca como un reproductor de video con texto encima tapando la arquitectura.
+
+3.1 Estructura del contenedor Sticky 100svh
+- Usar `100svh` (Small Viewport Height, patron verificado en belmond.com) con
+  fallback `100vh`, evitando saltos de barra de direcciones en iOS Safari/Chrome
+  movil.
+- Contenedor padre (`.hero-scroll-track`):
+  height: 360svh a 450svh en desktop (aprox. 3.5-4.5 pantallas de recorrido para
+  un video de 8-12 s, ni demasiado rapido ni agotador).
+- Escenario fijo (`.hero-sticky-stage`):
+  position: sticky; top: 0; height: 100svh; width: 100%; overflow: hidden;
+  background-color: var(--forest-900);
+
+3.2 Renderizado de Video vs. Secuencia en Canvas e Interpolacion Lerp
+Existen dos implementaciones segun el asset fuente:
+- Opcion A (HTML5 <video> scrubbed): Solo viable si el MP4 esta codificado
+  con TODOS los frames como keyframes (intra-frame: `-g 1` / `-keyint_min 1` en
+  FFmpeg, sin B-frames), de lo contrario `video.currentTime` produce tirones
+  al decodificar GOPs largos.
+- Opcion B (Estandar de agencia: <canvas> + frames WebP/AVIF precargados o
+  VideoDecoder/ImageBitmap): Dibuja fotogramas pre-decodificados en `<canvas>`
+  con `object-fit: cover` matematico (`Math.max(cw/iw, ch/ih)`), eliminando
+  tirones del decodificador del navegador al hacer scroll rapido hacia arriba.
+
+Formula de interpolacion suave (Lerp dependiente del delta-time):
+No usar lerp simple `current += (target - current) * 0.08` porque varia segun
+refresh rate (60Hz vs 120Hz ProMotion). Usar suavizado exponencial independiente
+de FPS:
+
+  const DAMPING = 7.5; // Rango editorial optimo: 6.0 (sedoso) a 9.0 (reactivo)
+  // En requestAnimationFrame(now):
+  const dt = Math.min((now - lastTime) / 1000, 0.1);
+  const alpha = 1 - Math.exp(-DAMPING * dt);
+  currentProgress += (targetProgress - currentProgress) * alpha;
+
+  // Limite de precision para detener renders innecesarios cuando esta en reposo:
+  if (Math.abs(targetProgress - currentProgress) < 0.0005) {
+    currentProgress = targetProgress;
+  }
+
+3.3 Capas de proteccion visual y capitulos tipograficos que NO tapan arquitectura
+Regla critica: prohibido centrar bloques opacos o tarjetas sobre el centro del
+encuadre arquitectonico. Los edificios (casa amarilla y edificio gris) y los
+jardines ocupan el centro-medio del cuadro (35%-75% vertical).
+
+- Velo cinematico perimetral (Scrim direccional sutil, NO filtro gris global):
+  Aplicar gradiente doble muy ligero solo en bordes superior e inferior:
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 32, 26, 0.42) 0%,
+    rgba(20, 32, 26, 0.00) 24%,
+    rgba(20, 32, 26, 0.00) 62%,
+    rgba(20, 32, 26, 0.68) 100%
+  );
+  Esto garantiza contraste >= 7:1 para el titular anclado abajo a la izquierda
+  dejando 100% limpio el centro de la toma arquitectonica.
+
+- Posicionamiento de capitulos (4 capitulos maximos durante el scroll):
+  * Capitulo 1 (progress 0.00 - 0.22): Introduccion general. Unico momento con
+    H1 completo anclado en esquina inferior izquierda (`left: clamp(1.5rem, 5vw,
+    4.5rem); bottom: clamp(2.5rem, 7vh, 5rem); max-width: 34rem;`) + indicador
+    sutil de scroll ("Desplazar para recorrer") abajo a la derecha.
+  * Capitulos 2, 3 y 4 (progress 0.26-0.46, 0.50-0.72, 0.76-0.96): Micro-texto
+    editorial flotante de maximo 1 eyebrow + 1 linea breve (8-12 palabras),
+    alternando esquinas inferiores (izq / der) y ocupando < 15% del area del
+    viewport. Nunca cajas solidas ni blurs pesados (`backdrop-filter`) gigantes.
+  * Curva de transicion de capitulos:
+    Opacidad y desplazamiento vertical minimo (`translateY(12px) -> 0`) solo con
+    propiedades compuestas por GPU (`transform`, `opacity`).
+    Curva de salida/entrada: `cubic-bezier(0.22, 1, 0.36, 1)` (ease-out expo
+    suave, sin rebote infantil).
+
+3.4 Barra de progreso sutil
+- Linea arquitectonica de 1px-2px de espesor (no barra gruesa de UI gamer).
+- Ubicacion: borde inferior del escenario sticky o margen vertical derecho
+  discreto con 4 muescas/capitulos numerados (`01`..`04`) en 11px uppercase.
+- Color: fondo `rgba(244, 239, 230, 0.22)`, relleno activo `--gold-champagne`
+  (#D4B982) escalado con `transform: scaleX(progress)` y `transform-origin: left`.
+
+3.5 Fallback / Poster instantaneo y comportamiento movil
+- Poster instantaneo (LCP < 1.2s): Renderizar `<img>` o `<picture>` AVIF/WebP
+  con `fetchpriority="high"` y `loading="eager"` del primer fotograma como
+  capa base (`z-index: 1`) debajo del `<canvas>`/`<video>` (`z-index: 2`). El
+  usuario ve la arquitectura nitida al milisegundo 0 antes de que hidrate JS.
+- Comportamiento en movil (`(max-width: 768px)` o `(pointer: coarse)`) y
+  accesibilidad (`prefers-reduced-motion: reduce`):
+  1) Si `prefers-reduced-motion: reduce`: desactivar scrub y mostrar vista
+     estatica de alta resolucion con los puntos clave listados limpiamente.
+  2) En movil (`<= 768px`): reducir la altura del track (`height: 220svh` o
+     bien reemplazar scrub pesado de decenas de MB por video ligero `autoplay
+     muted loop playsinline` + capitulos paginados o poster + 3 vistas clave)
+     para evitar bloqueos de memoria en Safari iOS (limite ~200-300MB de canvas
+     decoded bitmaps) y evitar que el scroll tactil con inercia se sienta roto.
+  3) Aspect-ratio: nunca recortar los dos edificios fuera de cuadro en portrait
+     9:16; prever un encuadre vertical dedicado o `object-position: 50% 45%`.
+
+
+--------------------------------------------------------------------------------
+4. ESTRUCTURA DE SECCIONES DE LA PORTADA (RITMO ASIMETRICO DE DOSSIER)
+--------------------------------------------------------------------------------
+Principio rector: alternar densidad y escala visual (aire -> dato -> imagen
+ancha -> comparativa -> detalle -> cierre sobrio) usando grilla editorial de
+12 columnas con `gap: clamp(1rem, 2.5vw, 2.5rem)` y padding vertical amplio de
+seccion `padding-block: clamp(4.5rem, 9vw, 9rem)`.
+
+Secuencia recomendada para `index.astro`:
+
+Seccion 1 — Hero Scrollytelling (`HeroScroll.astro`) [Fondo: --forest-900]
+  - Apertura cinematografica de los 2.500 m2 (o ~3.040 m2 segun medicion de
+    escala pendiente de plano catastral) y los dos volumenes arquitectonicos.
+  - Navegacion superior minimalista (`height: 3.5rem` a `4.5rem`, patron
+    Belmond/Aman): marca tipografica a la izquierda, maximo 3-4 enlaces sobrios
+    ("Propiedad", "Espacios", "Recorrido 3D") + CTA textual discreto ("Solicitar
+    dossier"). Header transparente sobre hero que transiciona a `--bg-canvas`
+    con borde `--border-hairline` tras salir del hero.
+
+Seccion 2 — Tesis de Inversion y Metricas Clave [Fondo: --bg-canvas #F4EFE6]
+  - Layout asimetrico 5 / 7 columnas:
+    * Columna izquierda (5 cols): Eyebrow ("TESIS DE ACTIVOS · DAVID SUR,
+      CHIRIQUI"), titulo editorial H2 + parrafo de tesis de 4-5 lineas
+      explicando el modelo llave en mano (el inversionista adquiere la solucion
+      completa lista para operar residencia permanente, pasadia 8:00 a.m.-5:00
+      p.m. y estadias temporales).
+    * Columna derecha (7 cols): Grilla de 4 metricas sin cajas ni sombras,
+      separadas unicamente por lineas `--border-hairline` (estilo financiero):
+      1. US$800.000 (subtexto: "Oferta llave en mano · US$600.000 tal como esta
+         + ~US$200.000 en adecuaciones estimadas por cotizar")
+      2. 26 residentes (subtexto: "22 en edificio asistencial + 4 cuartos
+         privados tipo hotel en casa frontal")
+      3. 2.500 m2 (subtexto: "Lote cercado con portones electricos · medicion
+         de escala preliminar ~3.040 m2 por confirmar en plano catastral")
+      4. 15 puestos fijos (subtexto: "Operacion base proyectada + especialistas
+         por llamada; tramitacion de licencias a cargo del comprador")
+
+Seccion 3 — Comparativa "Estado Actual vs. Propuesta Adecuada" [Fondo: --bg-stone #EAE3D5]
+  - Modulo interactivo limpio (slider de comparacion Before/After con manija
+    vertical de 1px bronce/marfil o toggle editorial "Hoy · Estructura existente"
+    vs "Llave en mano · Propuesta adecuada").
+  - Mantiene honestidad absoluta: deja claro que hoy las estructuras estan en
+    su estado actual ("proyecto presentado al 75% de avance fisico/concepcion,
+    no avance de licencia sanitaria") y muestra concretamente que se transforma:
+    edificio gris (baño en salon amarillo, regadera en baño accesible, estacion
+    de enfermeria, camas y luminarias) y jardines (gazebo de juegos, tina de
+    hidroterapia, huerto cercado).
+  - Lista de 3 puntos alineados a la par con cifras reales, sin iconos caricaturescos.
+
+Seccion 4 — Galeria Editorial Asimetrica de Espacios [Fondo: --bg-canvas #F4EFE6]
+  - Romper la simetria de 3 columnas iguales. Usar composicion editorial tipo
+    Aman/Belmond:
+    * Bloque A (Asimetria 7 cols imagen horizontal 16:10 + 4 cols texto + 1 col
+      aire): "Edificio Asistencial (22 plazas)" — planta alta para personas
+      encamadas (10 camas, estacion de enfermeria) y personas con movilidad
+      reducida (4 camas, acceso a terraza al aire libre); planta baja con dos
+      salones para personas que deambulan (4+4 camas) y baño para huespedes o
+      usuarios.
+    * Bloque B (Invertido 4 cols texto + 1 col aire + 7 cols imagen): "Casa
+      Frontal y Cuartos Privados (4 plazas)" — recepcion 24h, sala de estar
+      privada para terapia con familiares (sofa y sillones, sin maquinas de
+      ejercicio), talleres creativos, consultorio y 4 cuartos privados para
+      huespedes independientes y estadias temporales.
+    * Bloque C (Imagen panoramica ancha 10 cols centrada o sangrada + pie
+      editorial): "Jardines Internos y Bienestar" — tina de hidroterapia,
+      gazebo de juegos sociales, huerto de cultivo y area de coffee break / te
+      en galeria.
+  - Tratamiento de imagenes: `border-radius: 0` o maximo `2px` (esquinas vivas
+    arquitectonicas), sin drop-shadows, pies de foto numerados (`FIG. 01 — ...`).
+
+Seccion 5 — Inmersion / Recorrido 3D [Fondo: --forest-800 #1C3128]
+  - Contraste dramatico de descanso visual en verde bosque profundo con texto
+    marfil (#F4EFE6) y acento oro apagado (#C5A46D).
+  - Presenta el gemelo digital / recorrido 3D de la propiedad ya adecuada como
+    herramienta de due diligence remoto para inversionistas internacionales.
+  - Boton unico de contorno fino (`border: 1px solid #C5A46D`) o relleno suave
+    que enlaza al visor 3D / subpagina de recorrido sin abrir popups intrusivos.
+
+Seccion 6 — CTA de Expediente Sobrio (Cierre de Dossier) [Fondo: --bg-paper #FAF7F2]
+  - Layout centrado estrecho (`max-width: 42rem`) o dividido 6/6 con linea
+    divisoria superior.
+  - Tono de banca privada / Sotheby's Private Office:
+    * Titular: "Solicite el expediente tecnico y financiero"
+    * Subtexto transparente: Detalla plano de distribucion, desglose preliminar
+      de adecuaciones (~US$200.000 por cotizar), requerimiento de personal y
+      visita privada o virtual.
+    * Accion principal: Boton solido `--forest-800` sobre `--bg-paper` (ratio
+      12.8:1) + accion secundaria en texto subrayado fino (WhatsApp directo o
+      descarga de ficha resumen PDF), evitando formularios largos de 10 campos.
+
+
+--------------------------------------------------------------------------------
+5. LISTA DE ANTI-PATRONES A EVITAR (DISENO, TECNICA Y NEGOCIO)
+--------------------------------------------------------------------------------
+5.1 Anti-patrones visuales y de UI (el "aspecto plantilla / SaaS barato")
+- PROHIBIDO grids repetitivos de 3 o 4 tarjetas con fondo blanco puro #FFFFFF,
+  `border-radius: 16px` y `box-shadow` difuso. Sustituir por filas/columnas
+  sobre el lienzo con divisiones `1px solid var(--border-hairline)`.
+- PROHIBIDO gradientes neon, cian/purpura, glassmorphism excesivo (`backdrop-
+  filter: blur(24px)`) sobre fotografias arquitectonicas o efectos glow.
+- PROHIBIDO exceso de badges/pills de colores ("Nuevo", "75% listo", "Oportunidad
+  unica", "Rentabilidad garantizada"). Maximo 1 eyebrow tipografico por seccion
+  sin fondo encapsulado.
+- PROHIBIDO botones de "Comprar ahora" o tickers de urgencia artificial. Un
+  activo de US$800k se cierra por confianza, no por FOMO.
+- PROHIBIDO stock photos genericos de ancianos sonriendo en hospitales europeos
+  cuando existen fotografias reales y renders del proyecto en Chiriqui.
+
+5.2 Anti-patrones tecnicos de animacion y rendimiento
+- PROHIBIDO animar `top`, `left`, `width`, `height` o `filter: blur()` durante
+  el scroll (disparan Layout/Paint en main thread y causan jank). Animar
+  exclusivamente `transform` y `opacity`.
+- PROHIBIDO usar `<video>` con compresion estandar (GOP largo) controlado por
+  `scrollY -> currentTime` sin keyframe-every-frame o canvas fallback; congela
+  el hilo de decodificacion en Chrome/Safari.
+- PROHIBIDO ocultar el H1 hasta que termine la carga del video/canvas; el H1 y
+  el poster deben pintar en el primer frame (FCP/LCP inmediato).
+
+5.3 Anti-patrones de terminologia y veracidad (OBLIGATORIO segun CLAUDE.md)
+- TERMINOLOGIA ESTRICTAMENTE PROHIBIDA en titulos, labels, alt-text y UI:
+  * NUNCA escribir "pacientes" ni "hospitalizados" ni "sala de hospitalizacion".
+  * USAR SIEMPRE: "personas encamadas", "personas con movilidad reducida",
+    "personas que deambulan", "huespedes o usuarios".
+  * Ejemplo de etiqueta correcta: "Area de coffee break" / "Area del te" (no
+    "cafetin de enfermeria"), "Sala de terapia con familiares" (sala de estar
+    con sofa y sillones; NUNCA mostrar ni mencionar maquinas de gimnasio).
+- RIGOR LEGAL Y FINANCIERO:
+  * NUNCA presentar el "75% de avance" como avance de licencia sanitaria ante el
+    MINSA; explicitar que las licencias operativas las tramita el comprador.
+  * NUNCA presentar los ~US$200.000 de adecuaciones como presupuesto cerrado de
+    obra; indicarlos siempre como cifra estimada/preliminar por cotizar con
+    ingeniero o arquitecto.
+  * NUNCA afirmar cifras de ROI/TIR inventadas ni prometer ingresos mensuales
+    no respaldados en `docs/contexto-proyecto.md`.
+
+================================================================================
+FIN DEL DOCUMENTO DE REFERENCIA
+================================================================================

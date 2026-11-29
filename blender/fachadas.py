@@ -541,12 +541,28 @@ def edificio_gris(M, c, origen, ang):
     K.B('ac', 5.2, 1.9 + ov - 0.35, Z1 + 1.6, 6.0, 1.9 + ov, Z1 + 2.15, 'blanco')
     # la única entrada del gris es la puerta café del tramo norte (Ernesto, 01-11-2026): esta fachada no tiene puerta
     # estacionamientos con pintura (frente al acceso)
-    # bolsillo de estacionamiento entre el muro de la calle y los tramos norte y medio (fotos del 31-10-2026):
-    # piso de concreto y un puesto accesible pintado de azul frente a la puerta café
+    # bolsillo de estacionamiento entre el muro de la calle y los tramos norte y medio (edificio-gris-noche.jpg):
+    # piso de concreto y dos puestos accesibles escalonados pintados de azul con marco blanco
     K.B('parqueo_conc', -4.2, -0.45, 0, 4.6, 4.8, 0.015, 'concreto')
     K.B('parqueo_conc', 4.6, -0.45, 0, 6.65, 2.4, 0.015, 'concreto')
-    K.B('parqueo', 1.25, -0.3, 0.015, 3.85, 4.6, 0.025, 'pintura_azul')
-    K.B('parqueo_linea', 3.85, -0.3, 0.015, 3.93, 4.6, 0.027, 'blanco')
+    g_ln = 0.08
+    for (px0, py0, px1, py1) in ((1.4, 2.35, 4.5, 4.18), (2.8, 0.05, 6.2, 1.88)):
+        K.B('parqueo', px0, py0, 0.015, px1, py1, 0.025, 'pintura_azul')
+        K.B('parqueo_linea', px0 - g_ln, py0 - g_ln, 0.015, px1 + g_ln, py0, 0.027, 'blanco')
+        K.B('parqueo_linea', px0 - g_ln, py1, 0.015, px1 + g_ln, py1 + g_ln, 0.027, 'blanco')
+        K.B('parqueo_linea', px0 - g_ln, py0, 0.015, px0, py1, 0.027, 'blanco')
+        K.B('parqueo_linea', px1, py0, 0.015, px1 + g_ln, py1, 0.027, 'blanco')
+        # pictograma accesible simplificado en blanco centrado en cada puesto (sin traslape)
+        cx_, cy_ = (px0 + px1) / 2, (py0 + py1) / 2
+        K.B('parqueo_linea', cx_ - 0.06, cy_ - 0.26, 0.025, cx_ + 0.22, cy_ - 0.20, 0.028, 'blanco')
+        K.B('parqueo_linea', cx_ - 0.06, cy_ + 0.02, 0.025, cx_ + 0.22, cy_ + 0.08, 0.028, 'blanco')
+        K.B('parqueo_linea', cx_ + 0.16, cy_ - 0.20, 0.025, cx_ + 0.22, cy_ + 0.02, 0.028, 'blanco')
+        K.B('parqueo_linea', cx_ - 0.06, cy_ - 0.20, 0.025, cx_ + 0.00, cy_ + 0.02, 0.028, 'blanco')
+        K.B('parqueo_linea', cx_ + 0.16, cy_ + 0.08, 0.025, cx_ + 0.22, cy_ + 0.30, 0.028, 'blanco')
+        K.B('parqueo_linea', cx_ + 0.14, cy_ + 0.34, 0.025, cx_ + 0.24, cy_ + 0.44, 0.028, 'blanco')
+        K.B('parqueo_linea', cx_ - 0.24, cy_ + 0.02, 0.025, cx_ - 0.06, cy_ + 0.08, 0.028, 'blanco')
+        K.B('parqueo_linea', cx_ - 0.24, cy_ - 0.22, 0.025, cx_ - 0.18, cy_ + 0.02, 0.028, 'blanco')
+        K.B('parqueo_linea', cx_ - 0.32, cy_ - 0.22, 0.025, cx_ - 0.24, cy_ - 0.16, 0.028, 'blanco')
 
     # ---- galería este (terraza): postes delgados y losa volada. Según el propietario (30-10-2026) hoy
     # está cerrada con verjas de piso a techo; la foto edificio-gris.jpg es anterior y la muestra abierta.
@@ -560,10 +576,11 @@ def edificio_gris(M, c, origen, ang):
     baranda(K, 0.22, YE - 0.3, XL - ov, YE - 0.3, Z1, h=Z2 - 0.2 - Z1, paso=0.13, m='metal_gris')
     baranda(K, XL - ov, YE - 0.3, XL - ov, yE + 1.2, Z1, h=Z2 - 0.2 - Z1, paso=0.13, m='metal_gris')
     K.B('gal_e_travesano', 0.22, YE - 0.33, Z1 + 1.0, XL - ov, YE - 0.27, Z1 + 1.06, 'metal_gris')
-    for xx in (ov + 0.05, 4.45):                                     # porche cubierto del tramo norte
-        K.B('porche_n_poste', xx, YE - 0.4, 0, xx + 0.15, YE - 0.25, Z2 - 0.2, 'metal_gris')
+    # 28-11-2026: sin porche abierto abajo (la planta baja del tramo norte llega al fondo): sin postes
     K.B('ac_e', 3.75, YN, Z1 + 1.4, 4.45, YN + 0.35, Z1 + 1.95, 'blanco')
-    ventana(K, 'x', 3.2, 4.3, 0.9, 2.2, YN, 1)                                  # oficina 1
+    ventana(K, 'x', 3.2, 4.3, 0.9, 2.2, 12.7, 1)                                # oficina 1 (fondo del tramo norte)
+    ventana(K, 'x', 1.6, 2.6, 1.5, 2.25, 12.7, 1)                               # cuarto de servicio: ventana alta
+    puerta(K, 'y', 10.9, 11.8, 0, 2.1, ov + 0.6, -1)                             # cuarto de servicio: puerta al norte
     ventana(K, 'x', 2.75, 3.55, Z1 + 0.9, Z1 + 2.2, YN, 1, rejas=False)         # biblioteca
     ventana(K, 'x', 5.0, 5.8, Z1 + 1.5, Z1 + 2.15, yE, 1, rejas=False)          # baño nuevo del salón amarillo
     puerta(K, 'x', 7.0, 8.0, Z1, Z1 + 2.2, yE, 1)
@@ -575,7 +592,6 @@ def edificio_gris(M, c, origen, ang):
         ventana(K, 'y', a, b, zz, zz + 1.4, XL - ov, 1)
     for xx in (5.4, 7.4, 9.4, 11.6):
         ventana(K, 'x', xx, xx + 1.2, 0.8, 2.4, YE - ov - 0.3, 1)
-    ventana(K, 'x', 1.6, 2.8, 1.5, 2.25, YN, 1)                                  # baño accesible: ventana alta
     # ---- escalera metálica exterior al sur, sube a la galería este
     n = 17
     y_ini = 5.4

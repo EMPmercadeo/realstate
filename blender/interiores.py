@@ -98,11 +98,14 @@ GRIS = dict(
     # y a la derecha el pasillo con la escalera al frente y los dos salones de abajo, mitad y mitad.
     niveles=[
         dict(id='pb', nombre='Planta baja', z0=0.0, z1=2.95,
-             masas=[R(1.1, 4.8, 4.6, 10.2), R(4.6, 2.4, 6.7, 12.7), R(6.7, 0.5, 13.9, 12.7)],
+             # 28-11-2026 (Ernesto, comparado con las fotos): la planta baja del tramo norte llega hasta el fondo como los
+             # otros tramos; ya no queda un porche abierto con postes junto al parqueo
+             masas=[R(1.1, 4.8, 4.6, 12.7), R(4.6, 2.4, 6.7, 12.7), R(6.7, 0.5, 13.9, 12.7)],
              cuartos=[
                  dict(id='acceso', nombre='Entrada', tipo='abierto', rects=[R(1.1, 4.8, 4.6, 6.6)]),
                  dict(id='bano_acc', nombre='Baño accesible para huéspedes o usuarios', rects=[R(1.1, 6.6, 2.9, 10.2)]),
-                 dict(id='oficina1', nombre='Oficina 1 · supervisor', rects=[R(2.9, 6.6, 4.6, 10.2)]),
+                 dict(id='oficina1', nombre='Oficina 1 · supervisor', rects=[R(2.9, 6.6, 4.6, 12.7)]),
+                 dict(id='servicio', nombre='Cuarto de servicio (uso por confirmar)', rects=[R(1.1, 10.2, 2.9, 12.7)]),
                  dict(id='oficina2', nombre='Oficina 2 · administrativa', rects=[R(4.6, 6.6, 6.7, 12.7)]),
                  dict(id='pasillo', nombre='Pasillo', tipo='abierto', rects=[R(4.6, 4.8, 8.7, 6.6), R(6.7, 6.6, 8.7, 9.6)]),
                  dict(id='estar', nombre='Estar al final del pasillo', tipo='abierto', rects=[R(6.7, 9.6, 8.7, 12.7)]),

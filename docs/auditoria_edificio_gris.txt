@@ -1,0 +1,82 @@
+AUDITORIA DE CORRECION - EDIFICIO GRIS, EXPORTACIONES 3D, HERO WEB Y VIDEO
+=========================================================================
+Fecha de ejecucion: 2026-11-28 19:25 - 19:32 (hora local)
+Directorio base: C:\Users\ermom\.gemini\antigravity\scratch\realstate
+
+1. CORRECCIONES EN EL EDIFICIO GRIS
+-----------------------------------
+A. Planta baja del tramo norte sin porche abierto (mantenido intacto):
+   - blender/interiores.py (lineas 101-108): la masa de planta baja del tramo norte
+     llega hasta el fondo (R(1.1, 4.8, 4.6, 12.7)), cerrando el espacio para
+     oficina1 (supervisor) y cuarto de servicio en lugar de un porche abierto.
+   - blender/fachadas.py (lineas 563-567): sin postes en planta baja del tramo norte;
+     se mantienen las ventanas altas del fondo (y = 12.7) y la puerta al norte.
+   - Prueba de recorrido en blender/bloqueo.py:
+     * Casa amarilla: 319 puntos, z final 3.150 m, problemas = 0
+     * Edificio gris: 467 puntos, z final 3.208 m, problemas = 0
+
+B. Estacionamiento frente al acceso del edificio gris (corregido en blender/fachadas.py, lineas 543-568):
+   - Referencia visual: web/public/fotos-reales/edificio-gris-noche.jpg.
+   - Se sustituyo el puesto unico anterior (1.25, -0.3) -> (3.85, 4.6) por DOS
+     puestos accesibles escalonados en pintura azul ('pintura_azul', z = 0.015..0.025)
+     sobre las losas de concreto ('parqueo_conc'):
+       * Puesto 1 (tramo norte, junto a la jardinera): (1.40, 2.35) -> (4.50, 4.18)
+       * Puesto 2 (frente al tramo medio y porton):    (2.80, 0.05) -> (6.20, 1.88)
+   - Delimitacion blanca ('parqueo_linea', material 'blanco'):
+       * Perimetro completo de 4 franjas (grosor 0.08, z = 0.015..0.027) alrededor
+         de cada puesto azul.
+       * Pictograma accesible blanco simplificado centrado en cada puesto
+         (z = 0.025..0.028, piezas disjuntas sin traslape coplanar).
+
+2. ARCHIVOS 3D Y CUADROS HERO REGENERADOS
+-----------------------------------------
+Comando base Blender: Blender 5.2.3 LTS con --python-use-system-env (para habilitar shapely 2.2.0).
+Pasos ejecutados:
+  1) blender.exe --python-use-system-env -b -P blender/bloqueo.py -- --solo ninguno
+  2) blender.exe --python-use-system-env -b -P blender/web_muestras.py
+  3) blender.exe --python-use-system-env -b -P blender/export_web.py + exportacion sin Draco a build/twinmotion/residencia_twinmotion.glb
+  4) python docs/video/frames_hero.py build/twinmotion/Video1.mp4 0.4 35.8 120
+
+Inventario verificado en disco:
+- blender/fachadas.py
+  Tamano: 35,419 bytes | Modificado: 2026-11-28 19:25:48
+- build/bloqueo/bloqueo.blend
+  Tamano: 5,890,149 bytes (5.62 MiB) | Modificado: 2026-11-28 19:28:28 | Objetos: 2,011
+- web/public/modelo/residencia.glb
+  Tamano: 2,525,736 bytes (2.41 MiB) | Modificado: 2026-11-28 19:29:55
+  Nodos: 15 | Materiales: 117 | Imagenes: 9 | Extensiones: KHR_draco_mesh_compression, KHR_texture_transform
+- web/public/modelo/residencia-exterior.glb
+  Tamano: 900,328 bytes (0.86 MiB) | Modificado: 2026-11-28 19:29:56
+  Nodos: 15 | Materiales: 68 | Imagenes: 9 | Extensiones: KHR_draco_mesh_compression, KHR_texture_transform
+- web/src/data/residencia.json
+  Tamano: 21,846 bytes | Modificado: 2026-11-28 19:29:56
+- build/twinmotion/residencia_twinmotion.glb
+  Tamano: 21,525,888 bytes (20.53 MiB / 21.53 MB > 10 MB) | Modificado: 2026-11-28 19:29:58
+  Nodos: 15 | Materiales: 117 | Imagenes: 9 | Extensiones: KHR_texture_transform (sin Draco, listo para recarga en Twinmotion)
+- web/public/hero/d/ (escritorio 1280x720 WebP)
+  Cantidad: 120 archivos (000.webp .. 119.webp) | Total: 9,220,330 bytes (8.79 MiB) | Modificado: 2026-11-28 19:31:51
+- web/public/hero/m/ (movil 600x800 WebP)
+  Cantidad: 120 archivos (000.webp .. 119.webp) | Total: 4,560,166 bytes (4.35 MiB) | Modificado: 2026-11-28 19:31:51
+
+Nota sobre Twinmotion:
+- build/twinmotion/Video1.mp4 actual (352,975,664 bytes | Modificado: 2026-11-28 12:29:24 |
+  1920x1080 h264, 30 fps, 1080 cuadros, 36.00 s) es previo a la recarga de
+  residencia_twinmotion.glb en Twinmotion.
+- Los 120 cuadros actuales en web/public/hero/d y m se generaron desde este Video1.mp4.
+- Tras abrir build/twinmotion/residencia_altos.tm en Twinmotion, recargar
+  build/twinmotion/residencia_twinmotion.glb y exportar el nuevo Video1.mp4, ejecutar:
+    .\docs\video\actualizar_tras_twinmotion.ps1
+
+3. AUDITORIA DE VIDEO: build/video/residencia-altos-english.mp4
+---------------------------------------------------------------
+Verificado con ffprobe y ffmpeg (volumedetect):
+- Archivo: build/video/residencia-altos-english.mp4
+- Tamano: 98,020,600 bytes (93.48 MiB / 98.02 MB)
+- Modificado: 2026-11-28 15:23:15
+- Contenedor / Bitrate total: 8,764,882 bps (~8.76 Mbps)
+- Duracion: 89.466667 s (~1 min 29.47 s)
+- Pista de video: H.264 (h264), 1920x1080, 30 fps (30/1)
+- Pista de audio: AAC (aac), 96,000 Hz, 2 canales (estereo)
+  * Nivel medio (mean_volume): -17.2 dB
+  * Pico maximo (max_volume):  -5.4 dB
+- Estado: Completo y valido tecnicamente (Full HD 1080p @ 30 fps con audio estereo audible y sin saturacion).
