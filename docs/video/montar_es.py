@@ -19,8 +19,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PUB = os.path.join(ROOT, 'web', 'public')
 WORK_EN = os.path.join(ROOT, 'build', 'video_en_work')
 WORK = os.path.join(ROOT, 'build', 'video_es_work')
-UE_DIR = os.path.join(ROOT, 'build', 'unreal', 'Vistas')
-CLIPS_DIR = os.path.join(WORK_EN, 'clips')
+HERO_DIR = os.path.join(ROOT, 'build', 'photoreal_hero')
 VO_DIR = os.path.join(WORK, 'vo')
 REV_DIR = os.path.join(WORK, 'revision')
 OUT_DIR = os.path.join(ROOT, 'build', 'video')
@@ -263,19 +262,20 @@ class Video3D(Escena):
 
 
 class Foto(Escena):
-    def __init__(self, ruta, dur, eyebrow=None, titulo=None, sub=None, z=(1.0, 1.09), p=(0.5, 0.5), q=(0.5, 0.5), tam=74, etiqueta=None, ancho=1240, retraso=0.28, label=''):
+    def __init__(self, ruta, dur, eyebrow=None, titulo=None, sub=None, z=(1.0, 1.09), p=(0.5, 0.5), q=(0.5, 0.5), tam=74, etiqueta=None, ancho=1240, retraso=0.28, gradiente=0.72, label=''):
         super().__init__(dur, label)
         self.src = cargar(ruta)
         self.z, self.p, self.q = z, p, q
         self.capa = capa_texto(eyebrow, titulo, sub, ancho=ancho, tam=tam) if (titulo or eyebrow or sub) else None
         self.chip = chip(etiqueta, (14, 22, 18, 210), (255, 255, 255, 255)) if etiqueta else None
         self.retraso = retraso
+        self.gradiente = gradiente
 
     def cuadro(self, t):
         f = kenburns(self.src, t / self.dur, self.z[0], self.z[1], self.p, self.q)
         f = vineta(f)
         if self.capa is not None:
-            f = degradado(f, 0.72)
+            f = degradado(f, self.gradiente)
             f = texto_anim(f, self.capa, t, self.dur, retraso=self.retraso)
         if self.chip is not None:
             f = pegar(f, self.chip, 120, 110, min(1.0, t / 0.45))
@@ -350,9 +350,10 @@ class Datos(Escena):
 
 
 class Cierre(Escena):
-    def __init__(self, ruta_clip, dur, label='Solicita el expediente para inversionistas'):
+    def __init__(self, ruta_img, dur, z=(1.12, 1.00), p=(0.50, 0.48), q=(0.50, 0.50), label='Solicita el expediente para inversionistas'):
         super().__init__(dur, label)
-        self.clip = Clip(ruta_clip)
+        self.src = cargar(ruta_img)
+        self.z, self.p, self.q = z, p, q
         self.capa = capa_texto('EN VENTA · DAVID, CHIRIQUÍ, PANAMÁ', 'Solicita el expediente para inversionistas', None, pos='centro', ancho=1360, tam=72)
         im = Image.new('RGBA', (W, 200), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
@@ -363,7 +364,7 @@ class Cierre(Escena):
         self.datos = np.asarray(im).astype(np.float32)
 
     def cuadro(self, t):
-        f = self.clip.cuadro(t * self.clip.n / FPS / self.dur)
+        f = kenburns(self.src, t / self.dur, self.z[0], self.z[1], self.p, self.q)
         oscuro = 0.28 + 0.42 * ease((t - 0.45) / 1.4)
         f = f * (1 - oscuro) + np.array(TINTA, np.float32) * oscuro
         f = vineta(f, 0.4)
@@ -376,33 +377,34 @@ class Cierre(Escena):
 
 # ---------------------------------------------------------------- script / timeline
 def construir_guion():
-    ue = UE_DIR
+    hero = HERO_DIR
     reales = os.path.join(PUB, 'fotos-reales')
     antes = os.path.join(PUB, 'fotos-antes')
     desp = os.path.join(PUB, 'fotos-despues')
 
     return [
-        # 0: UE5.8 Aerial Flyover
-        Video3D(os.path.join(ROOT, 'build', 'unreal', 'ue_flyover_1080p.mp4'), 16.1,
-                'DAVID, CHIRIQUÍ · PANAMÁ',
-                'Residencia Altos de San Cristóbal',
-                'Propiedad de 2,500 m² lista para convertirse en residencia de retiro',
-                tam=80, retraso=0.65, gradiente=0.72, ancho=1240,
-                label='Vista aérea general (Unreal Engine 5.8)'),
-        # 1: UE5.8 Gray Building Parking
-        Foto(os.path.join(ue, 'ue_02_gray_parking.png'), 4.8,
+        # 0: Vista Aérea Fotorealista (Dron)
+        Foto(os.path.join(hero, 'scene_01_aerial_drone.jpg'), 16.1,
+             'DAVID, CHIRIQUÍ · PANAMÁ',
+             'Residencia Altos de San Cristóbal',
+             'Propiedad de 2,500 m² lista para convertirse en residencia de retiro',
+             z=(1.00, 1.12), p=(0.50, 0.50), q=(0.50, 0.48), tam=80,
+             ancho=1240, retraso=0.65, gradiente=0.72,
+             label='Vista aérea con dron'),
+        # 1: Edificio Gris y Estacionamiento Accesible
+        Foto(os.path.join(hero, 'scene_04_gray_building_parking.jpg'), 4.8,
              None,
              'Acceso sin escalones y dos estacionamientos accesibles dedicados',
              None,
-             z=(1.0, 1.07), p=(0.52, 0.50), q=(0.48, 0.52), tam=48,
+             z=(1.00, 1.07), p=(0.52, 0.50), q=(0.48, 0.52), tam=48,
              etiqueta='EDIFICIO GRIS · ESTACIONAMIENTO ACCESIBLE', ancho=1560, retraso=0.22,
              label='Edificio gris y estacionamiento accesible'),
-        # 2: UE5.8 Gray Building Garden
-        Foto(os.path.join(ue, 'ue_03_gray_garden.png'), 4.8,
+        # 2: Edificio Gris Fachada al Jardín y Terraza Alta
+        Foto(os.path.join(hero, 'scene_05_gray_building_garden.jpg'), 4.8,
              None,
              'Estructura de dos plantas abierta hacia el jardín interno',
              None,
-             z=(1.0, 1.07), p=(0.48, 0.50), q=(0.53, 0.48), tam=52,
+             z=(1.00, 1.07), p=(0.48, 0.50), q=(0.53, 0.48), tam=52,
              etiqueta='EDIFICIO GRIS · FACHADA AL JARDÍN', ancho=1560, retraso=0.22,
              label='Fachada del edificio gris al jardín'),
         # 3-5: La Propiedad Hoy
@@ -442,21 +444,25 @@ def construir_guion():
                      'Tina de hidroterapia', 'Agua tibia en movimiento en el jardín interno'),
         AntesDespues(os.path.join(antes, 'cuarto-vip.jpg'), os.path.join(desp, 'cuarto-vip.jpg'), 3.9,
                      'Cuartos privados', 'Cuatro en la casa amarilla, para estadías cortas o permanentes'),
-        # 17: Twinmotion Jardín Tropical
-        Video3D(os.path.join(CLIPS_DIR, 'tm_jardin.mp4'), 10.6,
-                'JARDÍN INTERNO',
-                'Gazebo, huerto elevado y rampas suaves entre ambos edificios',
-                None, tam=60, retraso=0.7, ancho=1320, label='Jardín interno'),
-        # 18: UE5.8 Hora Dorada Conjunto
-        Foto(os.path.join(ue, 'ue_04_campus_golden.png'), 5.0,
+        # 17: Jardín Interno, Rampas Reales, Tina de Hidroterapia y Gazebo
+        Foto(os.path.join(hero, 'scene_03_garden_ramps_gazebo.jpg'), 10.6,
+             'JARDÍN INTERNO',
+             'Gazebo, huerto elevado y rampas suaves entre ambos edificios',
              None,
-             'Dos edificios unidos por un jardín interno accesible',
+             z=(1.00, 1.13), p=(0.50, 0.54), q=(0.49, 0.48), tam=60,
+             ancho=1320, retraso=0.7, gradiente=0.70, label='Jardín interno'),
+        # 18: Casa Amarilla Restaurada al Atardecer
+        Foto(os.path.join(hero, 'scene_02_yellow_house.jpg'), 5.0,
              None,
-             z=(1.0, 1.06), p=(0.50, 0.52), q=(0.50, 0.48), tam=52,
-             etiqueta='HORA DORADA · VISTA DEL CONJUNTO', ancho=1560, retraso=0.22,
-             label='Vista del conjunto al atardecer'),
-        # 19: Twinmotion Cierre y CTA
-        Cierre(os.path.join(CLIPS_DIR, 'tm_final.mp4'), 11.0, label='Solicita el expediente para inversionistas'),
+             'Casa amarilla restaurada con porche en arcos y cuartos privados',
+             None,
+             z=(1.00, 1.09), p=(0.50, 0.52), q=(0.50, 0.48), tam=52,
+             etiqueta='HORA DORADA · CASA AMARILLA', ancho=1560, retraso=0.22,
+             label='Casa amarilla al atardecer'),
+        # 19: Cierre Fotorealista y CTA
+        Cierre(os.path.join(hero, 'scene_01_aerial_drone.jpg'), 11.0,
+               z=(1.12, 1.00), p=(0.50, 0.48), q=(0.50, 0.50),
+               label='Solicita el expediente para inversionistas'),
     ]
 
 
@@ -572,12 +578,18 @@ def mezclar_audio(lt, total):
 
 def guardar_revision(lt):
     os.makedirs(REV_DIR, exist_ok=True)
+    for fn in os.listdir(REV_DIR):
+        if fn.startswith('rev_') and fn.endswith('.jpg'):
+            os.remove(os.path.join(REV_DIR, fn))
     puntos = [
-        ('rev_01_ue_aerial.jpg', 3.5),
-        ('rev_02_ue_gray.jpg', lt[1][0] + 2.2),
-        ('rev_03_stats.jpg', lt[6][0] + 4.5),
-        ('rev_04_wipe.jpg', lt[7][0] + 0.42 * lt[7][1].dur),
+        ('rev_01_aerial.jpg', 3.5),
+        ('rev_02_gray_parking.jpg', lt[1][0] + 2.2),
+        ('rev_03_garden_ramps.jpg', lt[17][0] + 4.5),
+        ('rev_04_yellow_house.jpg', lt[18][0] + 2.5),
         ('rev_05_cta.jpg', lt[19][0] + 4.5),
+        ('rev_06_gray_garden.jpg', lt[2][0] + 2.2),
+        ('rev_07_stats.jpg', lt[6][0] + 4.5),
+        ('rev_08_wipe.jpg', lt[7][0] + 0.42 * lt[7][1].dur),
     ]
     for nombre, T in puntos:
         img = Image.fromarray(np.clip(cuadro_en(T, lt), 0, 255).astype(np.uint8))
