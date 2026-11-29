@@ -383,40 +383,40 @@ def construir_guion():
     desp = os.path.join(PUB, 'fotos-despues')
 
     return [
-        # 0: Vista Aérea Fotorealista (Dron)
-        Foto(os.path.join(hero, 'scene_01_aerial_drone.jpg'), 16.1,
+        # 0: Casa Amarilla Restaurada Frontal Fiel
+        Foto(os.path.join(hero, 'fiel_01_casa_amarilla_frontal.jpg'), 16.1,
              'DAVID, CHIRIQUÍ · PANAMÁ',
              'Residencia Altos de San Cristóbal',
              'Propiedad de 2,500 m² lista para convertirse en residencia de retiro',
-             z=(1.00, 1.12), p=(0.50, 0.50), q=(0.50, 0.48), tam=80,
+             z=(1.00, 1.10), p=(0.50, 0.47), q=(0.50, 0.52), tam=80,
              ancho=1240, retraso=0.65, gradiente=0.72,
-             label='Vista aérea con dron'),
-        # 1: Edificio Gris y Estacionamiento Accesible
-        Foto(os.path.join(hero, 'scene_04_gray_building_parking.jpg'), 4.8,
+             label='Fachada frontal casa amarilla'),
+        # 1: Edificio Gris y Estacionamiento Accesible (puerta lisa café, jardinera azul, 2 puestos)
+        Foto(os.path.join(hero, 'fiel_06_edificio_gris_parqueo.jpg'), 4.8,
              None,
              'Acceso sin escalones y dos estacionamientos accesibles dedicados',
              None,
              z=(1.00, 1.07), p=(0.52, 0.50), q=(0.48, 0.52), tam=48,
              etiqueta='EDIFICIO GRIS · ESTACIONAMIENTO ACCESIBLE', ancho=1560, retraso=0.22,
              label='Edificio gris y estacionamiento accesible'),
-        # 2: Edificio Gris Fachada al Jardín y Terraza Alta
-        Foto(os.path.join(hero, 'scene_05_gray_building_garden.jpg'), 4.8,
+        # 2: Edificio Gris Fachada al Jardín con Rampas Reales (cero escalones inventados)
+        Foto(os.path.join(hero, 'fiel_05_edificio_gris_jardin.jpg'), 4.8,
              None,
-             'Estructura de dos plantas abierta hacia el jardín interno',
+             'Estructura de dos plantas abierta hacia las rampas del jardín',
              None,
-             z=(1.00, 1.07), p=(0.48, 0.50), q=(0.53, 0.48), tam=52,
-             etiqueta='EDIFICIO GRIS · FACHADA AL JARDÍN', ancho=1560, retraso=0.22,
+             z=(1.00, 1.05), p=(0.50, 0.57), q=(0.50, 0.50), tam=52,
+             etiqueta='EDIFICIO GRIS · RAMPAS AL JARDÍN', ancho=1560, retraso=0.22,
              label='Fachada del edificio gris al jardín'),
-        # 3-5: La Propiedad Hoy
-        Foto(os.path.join(reales, 'fachada-frontal.jpg'), 3.0,
-             z=(1.0, 1.09), p=(0.45, 0.55), q=(0.55, 0.50),
-             etiqueta='LA PROPIEDAD HOY', label='La propiedad hoy'),
+        # 3-5: La Propiedad Hoy (fotos reales: patio de grava, porche en arcos, camino de baldosa y descanso azul)
+        Foto(os.path.join(reales, 'patio-grava.jpg'), 3.0,
+             z=(1.00, 1.06), p=(0.50, 0.72), q=(0.50, 0.58),
+             etiqueta='LA PROPIEDAD HOY · PATIO DE GRAVA', label='Patio lateral de grava hoy'),
         Foto(os.path.join(reales, 'porche-arcos.jpg'), 3.0,
-             z=(1.08, 1.0), p=(0.50, 0.50), q=(0.45, 0.50),
-             etiqueta='CASA AMARILLA', label='Casa amarilla hoy'),
-        Foto(os.path.join(reales, 'edificio-gris.jpg'), 3.0,
-             z=(1.0, 1.08), p=(0.55, 0.50), q=(0.48, 0.48),
-             etiqueta='EDIFICIO GRIS', label='Edificio gris hoy'),
+             z=(1.08, 1.00), p=(0.50, 0.50), q=(0.45, 0.50),
+             etiqueta='CASA AMARILLA · PORCHE EN ARCOS', label='Casa amarilla hoy'),
+        Foto(os.path.join(ROOT, 'docs', 'fotos-referencia-2026-10-31', '20261031_113831.jpg'), 3.0,
+             z=(1.00, 1.08), p=(0.50, 0.54), q=(0.50, 0.46),
+             etiqueta='CAMINO DE BALDOSA Y RAMPAS', label='Camino de baldosa y descanso azul'),
         # 6: Datos Clave de Inversión
         Datos(os.path.join(desp, 'comedor.jpg'), 11.3, label='Datos clave de inversión'),
         # 7-16: Hoy -> Después de adecuar (10 escenas)
@@ -440,28 +440,28 @@ def construir_guion():
                      'Baño accesible', 'Para huéspedes, con ducha a ras de suelo y barras de apoyo'),
         AntesDespues(os.path.join(antes, 'terraza.jpg'), os.path.join(desp, 'terraza.jpg'), 3.9,
                      'Terraza al aire libre', 'Planta alta del edificio gris'),
-        AntesDespues(os.path.join(antes, 'terapia-acuatica.jpg'), os.path.join(desp, 'terapia-acuatica.jpg'), 3.9,
+        AntesDespues(os.path.join(antes, 'terapia-acuatica.jpg'), os.path.join(hero, 'fiel_04_tina_hidroterapia.jpg'), 3.9,
                      'Tina de hidroterapia', 'Agua tibia en movimiento en el jardín interno'),
         AntesDespues(os.path.join(antes, 'cuarto-vip.jpg'), os.path.join(desp, 'cuarto-vip.jpg'), 3.9,
                      'Cuartos privados', 'Cuatro en la casa amarilla, para estadías cortas o permanentes'),
-        # 17: Jardín Interno, Rampas Reales, Tina de Hidroterapia y Gazebo
-        Foto(os.path.join(hero, 'scene_03_garden_ramps_gazebo.jpg'), 10.6,
+        # 17: Jardín Interno y Gazebo Accesible Fiel
+        Foto(os.path.join(hero, 'fiel_03_jardin_gazebo.jpg'), 10.6,
              'JARDÍN INTERNO',
-             'Gazebo, huerto elevado y rampas suaves entre ambos edificios',
+             'Gazebo accesible con rampa y áreas verdes entre ambos edificios',
              None,
-             z=(1.00, 1.13), p=(0.50, 0.54), q=(0.49, 0.48), tam=60,
-             ancho=1320, retraso=0.7, gradiente=0.70, label='Jardín interno'),
-        # 18: Casa Amarilla Restaurada al Atardecer
-        Foto(os.path.join(hero, 'scene_02_yellow_house.jpg'), 5.0,
+             z=(1.00, 1.10), p=(0.50, 0.53), q=(0.50, 0.47), tam=60,
+             ancho=1320, retraso=0.7, gradiente=0.70, label='Jardín interno y gazebo'),
+        # 18: Entrada Lateral con Grava y Casa Amarilla Restaurada Fiel
+        Foto(os.path.join(hero, 'fiel_02_casa_amarilla_grava.jpg'), 5.0,
              None,
-             'Casa amarilla restaurada con porche en arcos y cuartos privados',
+             'Entrada lateral con grava, porche en arco y toldo rojo',
              None,
-             z=(1.00, 1.09), p=(0.50, 0.52), q=(0.50, 0.48), tam=52,
-             etiqueta='HORA DORADA · CASA AMARILLA', ancho=1560, retraso=0.22,
-             label='Casa amarilla al atardecer'),
-        # 19: Cierre Fotorealista y CTA
-        Cierre(os.path.join(hero, 'scene_01_aerial_drone.jpg'), 11.0,
-               z=(1.12, 1.00), p=(0.50, 0.48), q=(0.50, 0.50),
+             z=(1.00, 1.06), p=(0.50, 0.54), q=(0.51, 0.50), tam=52,
+             etiqueta='HORA DORADA · ENTRADA LATERAL DE GRAVA', ancho=1560, retraso=0.22,
+             label='Casa amarilla y entrada lateral con grava'),
+        # 19: Cierre Fiel y CTA sobre Casa Amarilla Frontal
+        Cierre(os.path.join(hero, 'fiel_01_casa_amarilla_frontal.jpg'), 11.0,
+               z=(1.10, 1.00), p=(0.50, 0.50), q=(0.50, 0.48),
                label='Solicita el expediente para inversionistas'),
     ]
 
@@ -582,14 +582,16 @@ def guardar_revision(lt):
         if fn.startswith('rev_') and fn.endswith('.jpg'):
             os.remove(os.path.join(REV_DIR, fn))
     puntos = [
-        ('rev_01_aerial.jpg', 3.5),
+        ('rev_01_yellow_front.jpg', 3.5),
         ('rev_02_gray_parking.jpg', lt[1][0] + 2.2),
-        ('rev_03_garden_ramps.jpg', lt[17][0] + 4.5),
-        ('rev_04_yellow_house.jpg', lt[18][0] + 2.5),
+        ('rev_03_garden_gazebo.jpg', lt[17][0] + 4.5),
+        ('rev_04_yellow_gravel.jpg', lt[18][0] + 2.5),
         ('rev_05_cta.jpg', lt[19][0] + 4.5),
         ('rev_06_gray_garden.jpg', lt[2][0] + 2.2),
         ('rev_07_stats.jpg', lt[6][0] + 4.5),
         ('rev_08_wipe.jpg', lt[7][0] + 0.42 * lt[7][1].dur),
+        ('rev_09_patio_grava.jpg', lt[3][0] + 1.5),
+        ('rev_10_walkway_ramps.jpg', lt[5][0] + 1.5),
     ]
     for nombre, T in puntos:
         img = Image.fromarray(np.clip(cuadro_en(T, lt), 0, 255).astype(np.uint8))

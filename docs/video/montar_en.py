@@ -382,40 +382,40 @@ def construir_guion():
     desp = os.path.join(PUB, 'fotos-despues')
 
     return [
-        # 0: Photoreal Aerial Drone Overview
-        Foto(os.path.join(hero, 'scene_01_aerial_drone.jpg'), 12.2,
+        # 0: Faithful Restored Yellow House Frontal Overview
+        Foto(os.path.join(hero, 'fiel_01_casa_amarilla_frontal.jpg'), 12.2,
              'DAVID, CHIRIQUÍ · PANAMA',
              'Residencia Altos de San Cristóbal',
              'A 2,500 m² property ready to become a retirement residence',
-             z=(1.00, 1.12), p=(0.50, 0.50), q=(0.50, 0.48), tam=80,
+             z=(1.00, 1.10), p=(0.50, 0.47), q=(0.50, 0.52), tam=80,
              ancho=1240, retraso=0.65, gradiente=0.72,
-             label='Aerial drone overview'),
-        # 1: Photoreal Gray Building & Accessible Parking
-        Foto(os.path.join(hero, 'scene_04_gray_building_parking.jpg'), 4.8,
+             label='Yellow house frontal overview'),
+        # 1: Faithful Gray Building & Accessible Parking (smooth brown door, blue planter, 2 blue stalls)
+        Foto(os.path.join(hero, 'fiel_06_edificio_gris_parqueo.jpg'), 4.8,
              None,
              'Step-free entrance & two dedicated accessible parking stalls',
              None,
              z=(1.00, 1.07), p=(0.52, 0.50), q=(0.48, 0.52), tam=48,
              etiqueta='GRAY BUILDING · ACCESSIBLE PARKING', ancho=1560, retraso=0.22,
              label='Gray building & accessible parking'),
-        # 2: Photoreal Gray Building Garden & Upper Terrace
-        Foto(os.path.join(hero, 'scene_05_gray_building_garden.jpg'), 4.8,
+        # 2: Faithful Gray Building Garden Facade with Real Ramps (zero invented steps)
+        Foto(os.path.join(hero, 'fiel_05_edificio_gris_jardin.jpg'), 4.8,
              None,
-             'Two-story structure opening onto the inner garden',
+             'Two-story structure with gentle garden ramps',
              None,
-             z=(1.00, 1.07), p=(0.48, 0.50), q=(0.53, 0.48), tam=52,
-             etiqueta='GRAY BUILDING · GARDEN FACADE', ancho=1560, retraso=0.22,
+             z=(1.00, 1.05), p=(0.50, 0.57), q=(0.50, 0.50), tam=52,
+             etiqueta='GRAY BUILDING · GARDEN RAMPS', ancho=1560, retraso=0.22,
              label='Gray building garden facade'),
-        # 3-5: The Property Today
-        Foto(os.path.join(reales, 'fachada-frontal.jpg'), 3.0,
-             z=(1.0, 1.09), p=(0.45, 0.55), q=(0.55, 0.50),
-             etiqueta='THE PROPERTY TODAY', label='The property today'),
+        # 3-5: The Property Today (real photos: lateral gravel, arched porch, tiled walkway & blue landing)
+        Foto(os.path.join(reales, 'patio-grava.jpg'), 3.0,
+             z=(1.00, 1.06), p=(0.50, 0.72), q=(0.50, 0.58),
+             etiqueta='THE PROPERTY TODAY · GRAVEL PATIO', label='Lateral gravel patio today'),
         Foto(os.path.join(reales, 'porche-arcos.jpg'), 3.0,
-             z=(1.08, 1.0), p=(0.50, 0.50), q=(0.45, 0.50),
-             etiqueta='YELLOW HOUSE', label='Yellow house today'),
-        Foto(os.path.join(reales, 'edificio-gris.jpg'), 3.0,
-             z=(1.0, 1.08), p=(0.55, 0.50), q=(0.48, 0.48),
-             etiqueta='GRAY BUILDING', label='Gray building today'),
+             z=(1.08, 1.00), p=(0.50, 0.50), q=(0.45, 0.50),
+             etiqueta='YELLOW HOUSE · ARCHED PORCH', label='Yellow house today'),
+        Foto(os.path.join(ROOT, 'docs', 'fotos-referencia-2026-10-31', '20261031_113831.jpg'), 3.0,
+             z=(1.00, 1.08), p=(0.50, 0.54), q=(0.50, 0.46),
+             etiqueta='GARDEN WALKWAY & RAMPS', label='Garden walkway & blue rest landing'),
         # 6: Key Investment Facts
         Datos(os.path.join(desp, 'comedor.jpg'), 9.2, label='Key investment facts'),
         # 7-16: Today -> After Renovation (10 scenes)
@@ -439,28 +439,28 @@ def construir_guion():
                      'Accessible bathroom', 'For guests, with walk-in shower and grab bars'),
         AntesDespues(os.path.join(antes, 'terraza.jpg'), os.path.join(desp, 'terraza.jpg'), 3.9,
                      'Open-air terrace', 'Upper floor of the gray building'),
-        AntesDespues(os.path.join(antes, 'terapia-acuatica.jpg'), os.path.join(desp, 'terapia-acuatica.jpg'), 3.9,
+        AntesDespues(os.path.join(antes, 'terapia-acuatica.jpg'), os.path.join(hero, 'fiel_04_tina_hidroterapia.jpg'), 3.9,
                      'Hydrotherapy tub', 'Warm moving water in the inner garden'),
         AntesDespues(os.path.join(antes, 'cuarto-vip.jpg'), os.path.join(desp, 'cuarto-vip.jpg'), 3.9,
                      'Private suites', 'Four in the yellow house, for short or extended stays'),
-        # 17: Photoreal Inner Garden, Real Ramps, Hydrotherapy Tub & Gazebo
-        Foto(os.path.join(hero, 'scene_03_garden_ramps_gazebo.jpg'), 10.6,
+        # 17: Faithful Inner Garden & Accessible Gazebo
+        Foto(os.path.join(hero, 'fiel_03_jardin_gazebo.jpg'), 10.6,
              'INNER GARDEN',
-             'Gazebo, raised vegetable beds & gentle ramps between both buildings',
+             'Accessible shaded gazebo & tropical inner garden',
              None,
-             z=(1.00, 1.13), p=(0.50, 0.54), q=(0.49, 0.48), tam=60,
-             ancho=1320, retraso=0.7, gradiente=0.70, label='Inner garden'),
-        # 18: Photoreal Yellow House Restored at Golden Hour
-        Foto(os.path.join(hero, 'scene_02_yellow_house.jpg'), 5.0,
+             z=(1.00, 1.10), p=(0.50, 0.53), q=(0.50, 0.47), tam=60,
+             ancho=1320, retraso=0.7, gradiente=0.70, label='Inner garden & gazebo'),
+        # 18: Faithful Yellow House Lateral Gravel Entrance
+        Foto(os.path.join(hero, 'fiel_02_casa_amarilla_grava.jpg'), 5.0,
              None,
-             'Restored yellow house with arched porch & private suites',
+             'Lateral gravel parking, arched porch & restored yellow house',
              None,
-             z=(1.00, 1.09), p=(0.50, 0.52), q=(0.50, 0.48), tam=52,
-             etiqueta='GOLDEN HOUR · YELLOW HOUSE', ancho=1560, retraso=0.22,
-             label='Yellow house at golden hour'),
-        # 19: Photoreal Aerial Pull-back & CTA
-        Cierre(os.path.join(hero, 'scene_01_aerial_drone.jpg'), 10.2,
-               z=(1.12, 1.00), p=(0.50, 0.48), q=(0.50, 0.50),
+             z=(1.00, 1.06), p=(0.50, 0.54), q=(0.51, 0.50), tam=52,
+             etiqueta='GOLDEN HOUR · LATERAL GRAVEL ENTRANCE', ancho=1560, retraso=0.22,
+             label='Yellow house lateral gravel entrance'),
+        # 19: Faithful Closing & CTA on Yellow House Frontal
+        Cierre(os.path.join(hero, 'fiel_01_casa_amarilla_frontal.jpg'), 10.2,
+               z=(1.10, 1.00), p=(0.50, 0.50), q=(0.50, 0.48),
                label='Request the investor package'),
     ]
 
@@ -574,14 +574,16 @@ def guardar_revision(lt):
         if fn.startswith('rev_') and fn.endswith('.jpg'):
             os.remove(os.path.join(REV_DIR, fn))
     puntos = [
-        ('rev_01_aerial.jpg', 3.5),
+        ('rev_01_yellow_front.jpg', 3.5),
         ('rev_02_gray_parking.jpg', lt[1][0] + 2.2),
-        ('rev_03_garden_ramps.jpg', lt[17][0] + 4.5),
-        ('rev_04_yellow_house.jpg', lt[18][0] + 2.5),
+        ('rev_03_garden_gazebo.jpg', lt[17][0] + 4.5),
+        ('rev_04_yellow_gravel.jpg', lt[18][0] + 2.5),
         ('rev_05_cta.jpg', lt[19][0] + 4.5),
         ('rev_06_gray_garden.jpg', lt[2][0] + 2.2),
         ('rev_07_stats.jpg', lt[6][0] + 4.5),
         ('rev_08_wipe.jpg', lt[7][0] + 0.42 * lt[7][1].dur),
+        ('rev_09_patio_grava.jpg', lt[3][0] + 1.5),
+        ('rev_10_walkway_ramps.jpg', lt[5][0] + 1.5),
     ]
     for nombre, T in puntos:
         img = Image.fromarray(np.clip(cuadro_en(T, lt), 0, 255).astype(np.uint8))
