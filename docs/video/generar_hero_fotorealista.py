@@ -1,8 +1,9 @@
 ﻿"""Genera la secuencia 1080p 100% fotorealista del Hero con Scroll (120 cuadros d/ + 120 m/).
 
-Lee las 5 escenas aprobadas en build/photoreal_hero/, aplica coreografia sub-pixel
-con cv2.warpAffine (INTER_LANCZOS4) y cross-dissolve smoothstep de 7 cuadros entre
-escenas alineado con los 4 capitulos de HeroScroll.astro.
+Lee las 6 escenas fieles aprobadas en build/photoreal_hero/, aplica coreografia
+sub-pixel con cv2.warpAffine (INTER_LANCZOS4) con scroll siempre descendente
+(cy_start < cy_end) y avance progresivo (zoom_start < zoom_end), y cross-dissolve
+smoothstep de 6 cuadros entre escenas alineado con los 4 capitulos de HeroScroll.astro.
 
 Salida:
   web/public/hero/d/000.webp..119.webp  (1920x1080, WebP q=88, method=5)
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import glob
 import os
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Tuple
 
@@ -26,8 +28,8 @@ OUT_D = os.path.join(BASE_DIR, "web", "public", "hero", "d")
 OUT_M = os.path.join(BASE_DIR, "web", "public", "hero", "m")
 
 N_FRAMES = 120
-BLEND_FRAMES = 7
-OVERSCAN = 1.07
+BLEND_FRAMES = 6
+OVERSCAN = 1.12
 
 SIZE_D = (1920, 1080)
 SIZE_M = (900, 1200)
@@ -50,59 +52,70 @@ class Tramo:
 
 TRAMOS: Tuple[Tramo, ...] = (
     Tramo(
-        filename="scene_01_aerial_drone.jpg",
+        filename="fiel_01_casa_amarilla_frontal.jpg",
         u_start=0.00,
-        u_end=0.24,
+        u_end=0.17,
         zoom_start=1.00,
-        zoom_end=1.13,
-        d_center_start=(0.50, 0.52),
-        d_center_end=(0.48, 0.50),
-        m_center_start=(0.48, 0.52),
-        m_center_end=(0.44, 0.50),
+        zoom_end=1.11,
+        d_center_start=(0.49, 0.46),
+        d_center_end=(0.51, 0.53),
+        m_center_start=(0.46, 0.46),
+        m_center_end=(0.49, 0.53),
     ),
     Tramo(
-        filename="scene_02_yellow_house.jpg",
-        u_start=0.24,
-        u_end=0.46,
+        filename="fiel_02_casa_amarilla_grava.jpg",
+        u_start=0.17,
+        u_end=0.34,
+        zoom_start=1.00,
+        zoom_end=1.11,
+        d_center_start=(0.49, 0.46),
+        d_center_end=(0.51, 0.54),
+        m_center_start=(0.49, 0.46),
+        m_center_end=(0.51, 0.54),
+    ),
+    Tramo(
+        filename="fiel_03_jardin_gazebo.jpg",
+        u_start=0.34,
+        u_end=0.52,
+        zoom_start=1.00,
+        zoom_end=1.12,
+        d_center_start=(0.48, 0.46),
+        d_center_end=(0.52, 0.53),
+        m_center_start=(0.54, 0.46),
+        m_center_end=(0.59, 0.53),
+    ),
+    Tramo(
+        filename="fiel_04_tina_hidroterapia.jpg",
+        u_start=0.52,
+        u_end=0.68,
         zoom_start=1.00,
         zoom_end=1.10,
-        d_center_start=(0.48, 0.50),
-        d_center_end=(0.52, 0.49),
-        m_center_start=(0.39, 0.50),
-        m_center_end=(0.44, 0.49),
+        d_center_start=(0.50, 0.46),
+        d_center_end=(0.50, 0.53),
+        m_center_start=(0.56, 0.46),
+        m_center_end=(0.59, 0.53),
     ),
     Tramo(
-        filename="scene_03_garden_ramps_gazebo.jpg",
-        u_start=0.46,
-        u_end=0.72,
+        filename="fiel_05_edificio_gris_jardin.jpg",
+        u_start=0.68,
+        u_end=0.84,
         zoom_start=1.00,
-        zoom_end=1.14,
-        d_center_start=(0.50, 0.53),
-        d_center_end=(0.48, 0.48),
-        m_center_start=(0.36, 0.53),
-        m_center_end=(0.50, 0.48),
+        zoom_end=1.10,
+        d_center_start=(0.50, 0.45),
+        d_center_end=(0.50, 0.53),
+        m_center_start=(0.50, 0.45),
+        m_center_end=(0.53, 0.53),
     ),
     Tramo(
-        filename="scene_04_gray_building_parking.jpg",
-        u_start=0.72,
-        u_end=0.88,
+        filename="fiel_06_edificio_gris_parqueo.jpg",
+        u_start=0.84,
+        u_end=1.00,
         zoom_start=1.00,
         zoom_end=1.09,
-        d_center_start=(0.52, 0.50),
-        d_center_end=(0.48, 0.50),
-        m_center_start=(0.51, 0.50),
-        m_center_end=(0.46, 0.50),
-    ),
-    Tramo(
-        filename="scene_05_gray_building_garden.jpg",
-        u_start=0.88,
-        u_end=1.00,
-        zoom_start=1.08,
-        zoom_end=1.00,
-        d_center_start=(0.50, 0.50),
-        d_center_end=(0.50, 0.50),
-        m_center_start=(0.47, 0.50),
-        m_center_end=(0.46, 0.50),
+        d_center_start=(0.50, 0.46),
+        d_center_end=(0.49, 0.52),
+        m_center_start=(0.50, 0.46),
+        m_center_end=(0.49, 0.52),
     ),
 )
 
@@ -123,6 +136,9 @@ def cargar_escenas() -> list[np.ndarray]:
         bgr = cv2.imread(path, cv2.IMREAD_COLOR)
         if bgr is None:
             raise FileNotFoundError(f"No se pudo leer la escena: {path}")
+        h, w = bgr.shape[:2]
+        if abs((w / float(h)) - (16.0 / 9.0)) > 0.05:
+            raise ValueError(f"Escena no 16:9 ({w}x{h}): {path}")
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
         escenas.append(rgb)
     return escenas
@@ -232,13 +248,16 @@ def main() -> None:
 
     half_blend_u = (BLEND_FRAMES * 0.5) / float(N_FRAMES - 1)
 
-    for i in range(N_FRAMES):
+    def generar_par(i: int) -> None:
         u = i / float(N_FRAMES - 1)
         im_d = componer_cuadro(escenas, u, half_blend_u, SIZE_D, mobile=False)
         im_d.save(os.path.join(OUT_D, f"{i:03d}.webp"), format="WEBP", quality=88, method=5)
 
         im_m = componer_cuadro(escenas, u, half_blend_u, SIZE_M, mobile=True)
         im_m.save(os.path.join(OUT_M, f"{i:03d}.webp"), format="WEBP", quality=85, method=5)
+
+    with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as pool:
+        list(pool.map(generar_par, range(N_FRAMES)))
 
     verificar_salida(OUT_D, SIZE_D, N_FRAMES)
     verificar_salida(OUT_M, SIZE_M, N_FRAMES)

@@ -1,0 +1,60 @@
+AUDITORIA ARQUITECTONICA RED-TEAM (PRO) Y PLAN QUIRURGICO DE FIDELIDAD
+Proyecto: Residencia Altos de San Cristobal (David, Chiriqui, Panama)
+Fecha: 2026-11-29
+
+=====================================================================
+1. FALLO TRANSVERSAL CRITICO
+=====================================================================
+- Entrada lateral de la Casa Amarilla con parqueo de piedritas/grava (patio-grava.jpg, casa-amarilla-patio.jpg, garaje-lateral.jpg): 0% representada en las 5 escenas actuales.
+- Solucion: Incorporar una escena dedicada (Escena 2B) basada directamente en casa-amarilla-patio.jpg / patio-grava.jpg (parqueo de grava gris triturada, piedras de rio, porton recto negro, porche de balaustres blancos, 3 ventanas altas, porche en arco, toldo rojo y caseta/garaje lateral) Y restituir la grava y portones reales en la vista aerea (Escena 1).
+
+=====================================================================
+2. CORRECCIONES QUIRURGICAS POR ESCENA (FIDELIDAD 100%)
+=====================================================================
+- Escena 1 (scene_01_aerial_drone.jpg | Nota previa: 2.0/10):
+  * Mantener las calles reales de acceso (carretera frontal y calle de tierra lateral), sin encerrar el lote en selva incomunicada.
+  * Quitar el muro blanco ciego inventado al frente de la Casa Amarilla; restituir muro curvo amarillo con bolas y porton corredizo negro frontal.
+  * Restituir el parqueo lateral de grava gris (piedritas) y porton recto negro junto a la Casa Amarilla, mas el toldo rojo y el garaje lateral.
+  * Abrir el bolsillo de estacionamiento del Edificio Gris con sus 2 puestos azules y portones hacia la calle de tierra.
+  * Dejar cerca amarilla central baja con su porton peatonal negro abierto al camino crema de baldosa con rampas de concreto y descansos azules.
+  * Dejar UN solo quiosco amarillo (eliminar el segundo pabellon inventado).
+  * Alinear la fachada este del Edificio Gris con edificio-gris.jpg (pared blanca con 3 ventanas negras y terraza abierta con abanicos).
+
+- Escena 2A (scene_02_yellow_house.jpg | Nota previa: 6.5/10):
+  * Basada estrictamente en fachada-frontal.jpg: eliminar uplights LED inventados en columnas y exceso de agaves/macizos artificiales; conservar pintura renovada limpia, buzon y arquitectura original exacta.
+
+- Escena 2B NUEVA (scene_02b_yellow_house_gravel.jpg):
+  * Basada estrictamente en casa-amarilla-patio.jpg (y referencia patio-grava.jpg): mostrar fielmente el parqueo de grava gris triturada (piedritas), borde de piedras de rio, ala lateral con zocalo de piedra, porche con columnas amarillas y balaustres blancos, 3 ventanas cuadriculadas arriba, porche en arco con columna blanca estriada y toldo rojo curvo, restaurado y limpio en golden hour sin inventar elementos.
+
+- Escena 3 (scene_03_garden_ramps_gazebo.jpg | Nota previa: 4.5/10):
+  * Basada estrictamente en 20261031_113831.jpg: RESTAURAR el descanso azul de accesibilidad con simbolo blanco en su posicion exacta sobre la rampa derecha.
+  * Mantener pendiente real de la rampa derecha de concreto.
+  * Tina de hidroterapia a la izquierda con plataforma firme/segura nivelada y pasamanos integrado (sin tarima suelta ni tocon residual al borde izquierdo).
+  * Gazebo visible y accesible en la derecha con sendero pavimentado y letrero legible "Area recreativa / juegos sociales" (contexto-proyecto.md L127).
+
+- Escena 4 (scene_04_gray_building_parking.jpg | Nota previa: 6.5/10):
+  * Basada estrictamente en edificio-gris-noche.jpg: restaurar puerta lisa de metal cafe (quitar puerta colonial de madera y aldaba).
+  * Devolver el color azul real a la jardinera bajo las 2 ventanas (fase-mapa.md L90).
+  * Corregir silueta del simbolo blanco de accesibilidad en el puesto azul cercano (azul realista, no neon).
+  * Eliminar la celosia negra inventada en el muro beige derecho junto al porton peatonal.
+
+- Escena 5 (scene_05_gray_building_garden.jpg | Nota previa: 3.5/10):
+  * Basada estrictamente en edificio-gris.jpg: ELIMINAR los 4 escalones de travertino inventados y RESTITUIR los dos muretes inclinados de concreto y barandas reales de las rampas accesibles.
+  * Eliminar el muro con celosia terracota y la caja/tanque inventado bajo el A/C derecho.
+  * Conservar bloques de vidrio originales en el muro trasero de la terraza (no celosia abierta) y quitar los apliques LED inventados y el seto alto que tapa las ventanas bajas.
+
+=====================================================================
+3. CORRECCION DE DIRECCION DEL SCROLL (INVERSION COMPLETA)
+=====================================================================
+- Causa raiz: en generar_hero_fotorealista.py, cy disminuia (0.52->0.50, 0.53->0.48) en el 72% del recorrido (subiendo de abajo hacia arriba) y Tramo 5 hacia zoom-out (1.08->1.00).
+- Correccion:
+  * Invertir TODOS los paneos verticales a descendentes naturales (cy creciente: p.ej. 0.46 -> 0.53) para que al bajar la rueda del mouse la camara descienda y entre hacia la propiedad.
+  * Mantener zoom progresivo positivo hacia adelante en TODOS los tramos (1.00 -> 1.09..1.13, nunca retroceso).
+  * Orden geografico continuo de 6 escenas (120 frames, 20 frames/escena con cross-dissolve suave):
+    1. Vista aerea dron corregida (0.00-0.18) -> desciende hacia Casa Amarilla
+    2. Casa Amarilla fachada frontal (0.18-0.34)
+    3. Casa Amarilla entrada lateral con piedritas/grava (0.34-0.50)
+    4. Jardin interno, rampas reales, descanso azul, hidroterapia y gazebo (0.50-0.68)
+    5. Edificio Gris fachada jardin con rampas reales (0.68-0.84)
+    6. Edificio Gris estacionamiento accesible 2 puestos azules (0.84-1.00)
+  * Alinear exactamente los rangos de capitulos en HeroScroll.astro con los tramos.

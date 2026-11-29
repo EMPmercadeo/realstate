@@ -1,6 +1,6 @@
 ---
-// Portada: sobrevuelo renderizado en Twinmotion que avanza con el scroll (secuencia de cuadros en un canvas).
-// Cuadros: web/public/hero/d (escritorio 1280x720) y web/public/hero/m (celular 600x800), de docs/video/frames_hero.py
+// Portada: recorrido fotorealista que avanza con el scroll (secuencia de 120 cuadros en un canvas).
+// Cuadros: web/public/hero/d (escritorio 1920x1080) y web/public/hero/m (celular 900x1200), de docs/video/generar_hero_fotorealista.py
 import { listarPublicos } from '@/data/existentes';
 import MenuSitio from '@/components/MenuSitio.astro';
 import { MENU, enlaceContacto } from '@/data/sitio';
@@ -12,41 +12,41 @@ const tienePosterWebp = cuadrosD.includes('/hero/d/000.webp');
 const capitulos = [
   {
     de: 0.0,
-    a: 0.21,
+    a: 0.16,
     eyebrow: 'David, Chiriquí · Panamá',
     titulo: 'Residencia Altos de San Cristóbal',
-    texto: 'Un campus residencial de 2.500 m² proyectado para el cuidado y retiro de adultos mayores.',
+    texto: 'Una propiedad de 2.500 m² lista para convertirse en residencia de retiro.',
     h1: true,
     pos: 'izq',
   },
   {
-    de: 0.27,
-    a: 0.49,
-    eyebrow: '01 · Arquitectura y entorno',
-    titulo: 'Dos edificios alrededor de un jardín privado.',
-    texto: 'Casa frontal amarilla y edificio asistencial gris en un terreno cercado con portones eléctricos.',
+    de: 0.19,
+    a: 0.33,
+    eyebrow: '01 · Casa amarilla y acceso lateral',
+    titulo: 'Dos edificios, portones eléctricos y parqueo de grava.',
+    texto: 'Acceso principal, entrada lateral con parqueo de grava y cuartos privados.',
     pos: 'der',
   },
   {
-    de: 0.55,
-    a: 0.77,
-    eyebrow: '02 · Programa de espacios',
-    titulo: '26 camas, cuartos privados y bienestar exterior.',
-    texto: 'Áreas para personas encamadas, movilidad reducida, terapia con familiares, gazebo y tina de hidroterapia.',
+    de: 0.37,
+    a: 0.66,
+    eyebrow: '02 · Jardín y bienestar',
+    titulo: 'Gazebo accesible, tina de hidroterapia y áreas al aire libre.',
+    texto: 'Un jardín interno que conecta ambos edificios con rampas y espacios de descanso.',
     pos: 'izq',
   },
   {
-    de: 0.83,
+    de: 0.71,
     a: 1.01,
-    eyebrow: '03 · Tesis de inversión',
-    titulo: 'Llave en mano, lista para adecuar y operar.',
-    texto: 'Consulte el dossier técnico con planos a escala, programa espacial y personal operativo estimado.',
+    eyebrow: '03 · Para inversionistas',
+    titulo: '26 camas y edificio asistencial listo para operar.',
+    texto: 'Rampas de acceso, parqueo accesible y expediente con planos y programa de espacios.',
     cta: true,
     pos: 'izq',
   },
 ] as const;
 ---
-<section class="hs" id="inicio" data-n={n} data-frames={cuadrosD.length > 0 ? '1' : '0'} aria-label="Sobrevuelo de la propiedad">
+<section class="hs" id="inicio" data-n={n} data-frames={cuadrosD.length > 0 ? '1' : '0'} aria-label="Recorrido visual de la propiedad">
   <div class="hs-pin">
     <canvas class="hs-canvas" aria-hidden="true"></canvas>
     <picture>
@@ -54,7 +54,7 @@ const capitulos = [
       <img
         class="hs-poster"
         src={tienePosterWebp ? '/hero/d/000.webp' : '/clips/poster.jpg'}
-        alt="Vista aérea de la Residencia Altos de San Cristóbal, con el edificio gris, el jardín interno y la casa amarilla"
+        alt="Fachada frontal y portón eléctrico de la Casa Amarilla en Residencia Altos de San Cristóbal"
         fetchpriority="high"
         loading="eager"
         decoding="sync"
