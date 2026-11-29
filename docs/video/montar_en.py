@@ -19,6 +19,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PUB = os.path.join(ROOT, 'web', 'public')
 WORK = os.path.join(ROOT, 'build', 'video_en_work')
 HERO_DIR = os.path.join(ROOT, 'build', 'photoreal_hero')
+UNREAL_SHOTS_DIR = os.path.join(ROOT, 'build', 'unreal', 'VideoShots')
 VO_DIR = os.path.join(WORK, 'vo')
 REV_DIR = os.path.join(WORK, 'revision')
 OUT_DIR = os.path.join(ROOT, 'build', 'video')
@@ -104,28 +105,59 @@ def kenburns(src, t, z0=1.0, z1=1.08, px=(0.5, 0.5), qx=(0.5, 0.5), w=W, h=H):
 
 class Clip:
     def __init__(self, ruta):
+        self.ruta = ruta
         self.cap = cv2.VideoCapture(ruta)
         if not self.cap.isOpened():
             raise FileNotFoundError(f'Could not open video clip: {ruta}')
         self.n = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        if self.n <= 0:
+            raise ValueError(f'Video clip has 0 frames: {ruta}')
         self.i = -1
-        self.f = None
+        self._frames = {}
 
-    def cuadro(self, t):
-        k = min(self.n - 1, max(0, int(t * FPS)))
-        if k < self.i:
+    def _leer_idx(self, k):
+        k = min(self.n - 1, max(0, int(k)))
+        if k in self._frames:
+            return self._frames[k]
+        if k < self.i or self.i < 0:
             self.cap.set(cv2.CAP_PROP_POS_FRAMES, k)
             self.i = k - 1
         while self.i < k:
             ok, f = self.cap.read()
             if not ok:
                 break
-            self.f = f
             self.i += 1
-        f = cv2.cvtColor(self.f, cv2.COLOR_BGR2RGB).astype(np.float32)
-        if f.shape[1] != W or f.shape[0] != H:
-            f = cv2.resize(f, (W, H), interpolation=cv2.INTER_AREA)
-        return f
+            rgb = cv2.cvtColor(f, cv2.COLOR_BGR2RGB).astype(np.float32)
+            if rgb.shape[1] != W or rgb.shape[0] != H:
+                rgb = cv2.resize(rgb, (W, H), interpolation=cv2.INTER_AREA)
+            self._frames[self.i] = rgb
+            if len(self._frames) > 4:
+                oldest = min(self._frames.keys())
+                if oldest < k - 1:
+                    del self._frames[oldest]
+        if k in self._frames:
+            return self._frames[k]
+        last_k = max(self._frames.keys())
+        return self._frames[last_k]
+
+    def cuadro_prog(self, u):
+        """Return exact sharp RGB float32 frame at normalized progress u in [0, 1]."""
+        u = min(1.0, max(0.0, float(u)))
+        k = int(round(u * (self.n - 1)))
+        return self._leer_idx(k)
+
+    def cuadro(self, t):
+        return self.cuadro_prog(t * FPS / max(1, self.n - 1))
+
+
+def grade_3d(f):
+    """Subtle filmic color grade for Unreal 5.8 Lumen shots (gentle contrast & warm highlight lift)."""
+    x = f / 255.0
+    # Soft S-curve around midtone + subtle warm balance
+    x = np.clip((x - 0.5) * 1.05 + 0.5 + 0.008, 0.0, 1.0)
+    x[..., 0] = np.clip(x[..., 0] * 1.012, 0.0, 1.0)
+    x[..., 2] = np.clip(x[..., 2] * 0.990, 0.0, 1.0)
+    return x * 255.0
 
 
 # ---------------------------------------------------------------- typography & compositing
@@ -244,19 +276,26 @@ class Escena:
 
 
 class Video3D(Escena):
-    def __init__(self, ruta, dur, eyebrow=None, titulo=None, sub=None, pos='abajo', tam=74, retraso=0.8, gradiente=0.7, ancho=1200, label=''):
+    def __init__(self, ruta, dur, eyebrow=None, titulo=None, sub=None, pos='abajo', tam=74,
+                 etiqueta=None, retraso=0.65, gradiente=0.70, ancho=1240, u0=0.0, u1=1.0, label=''):
         super().__init__(dur, label)
         self.clip = Clip(ruta)
         self.capa = capa_texto(eyebrow, titulo, sub, pos, ancho=ancho, tam=tam) if (titulo or eyebrow or sub) else None
+        self.chip = chip(etiqueta, (14, 22, 18, 210), (255, 255, 255, 255)) if etiqueta else None
         self.retraso = retraso
         self.g = gradiente
+        self.u0, self.u1 = u0, u1
 
     def cuadro(self, t):
-        f = self.clip.cuadro(t * self.clip.n / FPS / self.dur)
-        f = vineta(f)
+        u = self.u0 + (self.u1 - self.u0) * min(1.0, max(0.0, t / self.dur))
+        f = grade_3d(self.clip.cuadro_prog(u))
+        f = vineta(f, 0.28)
         if self.capa is not None:
-            f = degradado(f, self.g)
+            f = degradado(f, self.g, 0.44)
             f = texto_anim(f, self.capa, t, self.dur, retraso=self.retraso)
+        if self.chip is not None:
+            a_chip = min(1.0, t / 0.45) * (1.0 - ease((t - (self.dur - 0.5)) / 0.4))
+            f = pegar(f, self.chip, 120, 110, max(0.0, a_chip))
         return f
 
 
@@ -348,11 +387,11 @@ class Datos(Escena):
         return f
 
 
-class Cierre(Escena):
-    def __init__(self, ruta_img, dur, z=(1.12, 1.00), p=(0.50, 0.48), q=(0.50, 0.50), label='Request the investor package'):
+class Cierre3D(Escena):
+    def __init__(self, ruta_video, dur, u0=0.12, u1=1.0, label='Request the investor package'):
         super().__init__(dur, label)
-        self.src = cargar(ruta_img)
-        self.z, self.p, self.q = z, p, q
+        self.clip = Clip(ruta_video)
+        self.u0, self.u1 = u0, u1
         self.capa = capa_texto('FOR SALE · DAVID, CHIRIQUÍ, PANAMA', 'Request the investor package', None, pos='centro', ancho=1300, tam=78)
         im = Image.new('RGBA', (W, 200), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
@@ -363,10 +402,11 @@ class Cierre(Escena):
         self.datos = np.asarray(im).astype(np.float32)
 
     def cuadro(self, t):
-        f = kenburns(self.src, t / self.dur, self.z[0], self.z[1], self.p, self.q)
-        oscuro = 0.28 + 0.42 * ease((t - 0.45) / 1.4)
+        u = self.u0 + (self.u1 - self.u0) * min(1.0, max(0.0, t / self.dur))
+        f = grade_3d(self.clip.cuadro_prog(u))
+        oscuro = 0.34 + 0.40 * ease((t - 0.45) / 1.4)
         f = f * (1 - oscuro) + np.array(TINTA, np.float32) * oscuro
-        f = vineta(f, 0.4)
+        f = vineta(f, 0.45)
         f = texto_anim(f, self.capa, t, self.dur + 5, retraso=0.7)
         a = ease_out((t - 1.5) / 0.8)
         f = pegar(f, self.datos, 0, H // 2 + 120, a)
@@ -377,48 +417,39 @@ class Cierre(Escena):
 # ---------------------------------------------------------------- script / timeline
 def construir_guion():
     hero = HERO_DIR
+    shots = UNREAL_SHOTS_DIR
     reales = os.path.join(PUB, 'fotos-reales')
     antes = os.path.join(PUB, 'fotos-antes')
     desp = os.path.join(PUB, 'fotos-despues')
 
     return [
-        # 0: Faithful Restored Yellow House Frontal Overview
-        Foto(os.path.join(hero, 'fiel_01_casa_amarilla_frontal.jpg'), 12.2,
-             'DAVID, CHIRIQUÍ · PANAMA',
-             'Residencia Altos de San Cristóbal',
-             'A 2,500 m² property ready to become a retirement residence',
-             z=(1.00, 1.10), p=(0.50, 0.47), q=(0.50, 0.52), tam=80,
-             ancho=1240, retraso=0.65, gradiente=0.72,
-             label='Yellow house frontal overview'),
-        # 1: Faithful Gray Building & Accessible Parking (smooth brown door, blue planter, 2 blue stalls)
-        Foto(os.path.join(hero, 'fiel_06_edificio_gris_parqueo.jpg'), 4.8,
-             None,
-             'Step-free entrance & two dedicated accessible parking stalls',
-             None,
-             z=(1.00, 1.07), p=(0.52, 0.50), q=(0.48, 0.52), tam=48,
-             etiqueta='GRAY BUILDING · ACCESSIBLE PARKING', ancho=1560, retraso=0.22,
-             label='Gray building & accessible parking'),
-        # 2: Faithful Gray Building Garden Facade with Real Ramps (zero invented steps)
-        Foto(os.path.join(hero, 'fiel_05_edificio_gris_jardin.jpg'), 4.8,
-             None,
-             'Two-story structure with gentle garden ramps',
-             None,
-             z=(1.00, 1.05), p=(0.50, 0.57), q=(0.50, 0.50), tam=52,
-             etiqueta='GRAY BUILDING · GARDEN RAMPS', ancho=1560, retraso=0.22,
-             label='Gray building garden facade'),
-        # 3-5: The Property Today (real photos: lateral gravel, arched porch, tiled walkway & blue landing)
+        # 0: Unreal 5.8 3D Aerial Overview — Campus, Yellow House & Lateral Gravel Parking
+        Video3D(os.path.join(shots, 'Shot1_Campus_YellowHouse.mp4'), 12.6,
+                'DAVID, CHIRIQUÍ · PANAMA',
+                'Residencia Altos de San Cristóbal',
+                'A 2,500 m² property ready to become a retirement residence',
+                tam=80, ancho=1240, retraso=0.65, gradiente=0.72,
+                label='3D Campus & Yellow House Flyover'),
+        # 1: Unreal 5.8 3D Orbit — Gray Building, L-Gallery, Upper Terrace & 2 Accessible Stalls
+        Video3D(os.path.join(shots, 'Shot3_GrayBuilding_Parking.mp4'), 9.4,
+                None,
+                'Step-free entrance, L-shaped gallery & accessible parking',
+                None,
+                tam=50, etiqueta='GRAY BUILDING · ACCESSIBLE PARKING', ancho=1480, retraso=0.35,
+                gradiente=0.68, label='3D Gray Building & Accessible Parking'),
+        # 2-4: The Property Today (3 real documentary photos)
+        Foto(os.path.join(reales, 'fachada-frontal.jpg'), 3.0,
+             z=(1.00, 1.07), p=(0.50, 0.50), q=(0.50, 0.48),
+             etiqueta='THE PROPERTY TODAY · FRONT FACADE', label='Front facade today'),
         Foto(os.path.join(reales, 'patio-grava.jpg'), 3.0,
              z=(1.00, 1.06), p=(0.50, 0.72), q=(0.50, 0.58),
              etiqueta='THE PROPERTY TODAY · GRAVEL PATIO', label='Lateral gravel patio today'),
-        Foto(os.path.join(reales, 'porche-arcos.jpg'), 3.0,
-             z=(1.08, 1.00), p=(0.50, 0.50), q=(0.45, 0.50),
-             etiqueta='YELLOW HOUSE · ARCHED PORCH', label='Yellow house today'),
         Foto(os.path.join(ROOT, 'docs', 'fotos-referencia-2026-10-31', '20261031_113831.jpg'), 3.0,
              z=(1.00, 1.08), p=(0.50, 0.54), q=(0.50, 0.46),
-             etiqueta='GARDEN WALKWAY & RAMPS', label='Garden walkway & blue rest landing'),
-        # 6: Key Investment Facts
+             etiqueta='THE PROPERTY TODAY · GARDEN WALKWAY', label='Garden walkway & blue rest landing'),
+        # 5: Key Investment Facts
         Datos(os.path.join(desp, 'comedor.jpg'), 9.2, label='Key investment facts'),
-        # 7-16: Today -> After Renovation (10 scenes)
+        # 6-15: Today -> After Renovation (10 scenes)
         AntesDespues(os.path.join(antes, 'hospitalizacion.jpg'), os.path.join(desp, 'hospitalizacion.jpg'), 3.9,
                      'Bedridden residents', 'Former conference hall with nursing station',
                      label='Today & after renovation'),
@@ -443,25 +474,17 @@ def construir_guion():
                      'Hydrotherapy tub', 'Warm moving water in the inner garden'),
         AntesDespues(os.path.join(antes, 'cuarto-vip.jpg'), os.path.join(desp, 'cuarto-vip.jpg'), 3.9,
                      'Private suites', 'Four in the yellow house, for short or extended stays'),
-        # 17: Faithful Inner Garden & Accessible Gazebo
-        Foto(os.path.join(hero, 'fiel_03_jardin_gazebo.jpg'), 10.6,
-             'INNER GARDEN',
-             'Accessible shaded gazebo & tropical inner garden',
-             None,
-             z=(1.00, 1.10), p=(0.50, 0.53), q=(0.50, 0.47), tam=60,
-             ancho=1320, retraso=0.7, gradiente=0.70, label='Inner garden & gazebo'),
-        # 18: Faithful Yellow House Lateral Gravel Entrance
-        Foto(os.path.join(hero, 'fiel_02_casa_amarilla_grava.jpg'), 5.0,
-             None,
-             'Lateral gravel parking, arched porch & restored yellow house',
-             None,
-             z=(1.00, 1.06), p=(0.50, 0.54), q=(0.51, 0.50), tam=52,
-             etiqueta='GOLDEN HOUR · LATERAL GRAVEL ENTRANCE', ancho=1560, retraso=0.22,
-             label='Yellow house lateral gravel entrance'),
-        # 19: Faithful Closing & CTA on Yellow House Frontal
-        Cierre(os.path.join(hero, 'fiel_01_casa_amarilla_frontal.jpg'), 10.2,
-               z=(1.10, 1.00), p=(0.50, 0.50), q=(0.50, 0.48),
-               label='Request the investor package'),
+        # 16: Unreal 5.8 3D Walkthrough — Inner Garden, Concrete Ramps, Hydrotherapy Tub & Gazebo
+        Video3D(os.path.join(shots, 'Shot2_Garden_Ramps_Gazebo_Spa.mp4'), 10.6,
+                'INNER GARDEN · 3D WALKTHROUGH',
+                'Accessible ramps, hydrotherapy tub & shaded gazebo',
+                'Raised garden beds and step-free circulation between both buildings',
+                tam=56, ancho=1360, retraso=0.55, gradiente=0.70,
+                label='3D Inner Garden, Ramps, Spa & Gazebo'),
+        # 17: Closing & CTA on Real 3D Motion Background
+        Cierre3D(os.path.join(shots, 'Shot1_Campus_YellowHouse.mp4'), 10.2,
+                 u0=0.12, u1=1.0,
+                 label='Request the investor package'),
     ]
 
 
@@ -521,10 +544,10 @@ def mezclar_audio(lt, total):
     vo_schedule = [
         ('vo_01_intro.wav', 0.50),
         ('vo_02_gray.wav', lt[1][0]),
-        ('vo_03_stats.wav', lt[6][0]),
-        ('vo_04_interiors.wav', lt[7][0] + 0.30),
-        ('vo_05_garden.wav', lt[17][0] + 0.40),
-        ('vo_06_cta.wav', lt[19][0] + 0.40),
+        ('vo_03_stats.wav', lt[5][0]),
+        ('vo_04_interiors.wav', lt[6][0] + 0.30),
+        ('vo_05_garden.wav', lt[16][0] + 0.40),
+        ('vo_06_cta.wav', lt[17][0] + 0.40),
     ]
 
     env = np.full(n_samples, 0.85, dtype=np.float32)
@@ -556,8 +579,8 @@ def mezclar_audio(lt, total):
     vo_gain = 1.50
     master = music * env[:, None] + vo_mix * vo_gain
     peak = float(np.max(np.abs(master)))
-    if peak > 0.90:
-        master *= 0.90 / peak
+    if peak > 0.88:
+        master *= 0.88 / peak
         peak = float(np.max(np.abs(master)))
 
     rms_db = 20.0 * np.log10(float(np.sqrt(np.mean(master ** 2))) + 1e-12)
@@ -574,22 +597,32 @@ def guardar_revision(lt):
         if fn.startswith('rev_') and fn.endswith('.jpg'):
             os.remove(os.path.join(REV_DIR, fn))
     puntos = [
-        ('rev_01_yellow_front.jpg', 3.5),
-        ('rev_02_gray_parking.jpg', lt[1][0] + 2.2),
-        ('rev_03_garden_gazebo.jpg', lt[17][0] + 4.5),
-        ('rev_04_yellow_gravel.jpg', lt[18][0] + 2.5),
-        ('rev_05_cta.jpg', lt[19][0] + 4.5),
-        ('rev_06_gray_garden.jpg', lt[2][0] + 2.2),
-        ('rev_07_stats.jpg', lt[6][0] + 4.5),
-        ('rev_08_wipe.jpg', lt[7][0] + 0.42 * lt[7][1].dur),
-        ('rev_09_patio_grava.jpg', lt[3][0] + 1.5),
-        ('rev_10_walkway_ramps.jpg', lt[5][0] + 1.5),
+        ('rev_01_shot1_campus.jpg', 4.2),
+        ('rev_02_shot3_gray_parking.jpg', lt[1][0] + 4.2),
+        ('rev_03_today_front.jpg', lt[2][0] + 1.5),
+        ('rev_04_stats.jpg', lt[5][0] + 4.5),
+        ('rev_05_wipe.jpg', lt[6][0] + 0.42 * lt[6][1].dur),
+        ('rev_06_shot2_garden_spa.jpg', lt[16][0] + 5.0),
+        ('rev_07_cta_3d.jpg', lt[17][0] + 4.5),
     ]
     for nombre, T in puntos:
         img = Image.fromarray(np.clip(cuadro_en(T, lt), 0, 255).astype(np.uint8))
         out_p = os.path.join(REV_DIR, nombre)
         img.save(out_p, quality=90)
         print(f'  Revision frame {nombre} @ t={T:.2f}s', flush=True)
+
+    # Save the 4 key 3D review frames directly in WORK as rev_3d_01..04.jpg
+    claves_3d = [
+        ('rev_3d_01.jpg', 4.2),
+        ('rev_3d_02.jpg', lt[1][0] + 4.2),
+        ('rev_3d_03.jpg', lt[16][0] + 5.0),
+        ('rev_3d_04.jpg', lt[17][0] + 4.5),
+    ]
+    for nombre, T in claves_3d:
+        img = Image.fromarray(np.clip(cuadro_en(T, lt), 0, 255).astype(np.uint8))
+        out_p = os.path.join(WORK, nombre)
+        img.save(out_p, quality=92)
+        print(f'  3D key review frame {out_p} @ t={T:.2f}s', flush=True)
 
 
 def fmt_ts(sec):
@@ -598,7 +631,7 @@ def fmt_ts(sec):
 
 
 def imprimir_capitulos(lt, total):
-    indices = [0, 1, 3, 6, 7, 17, 18, 19]
+    indices = [0, 1, 2, 5, 6, 16, 17]
     print('CHAPTER TIMESTAMPS:', flush=True)
     for idx in indices:
         t0, esc = lt[idx]

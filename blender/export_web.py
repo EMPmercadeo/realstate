@@ -158,16 +158,19 @@ for o in bpy.data.objects:
             if s.material:
                 s.material = material_web(s.material)
 
-# ---------------------------------------------------------------- aligerar muebles muy detallados
+TWINMOTION = '--twinmotion' in sys.argv
+
+# ---------------------------------------------------------------- aligerar muebles muy detallados (solo web)
 def tris(o):
     return sum(len(p.vertices) - 2 for p in o.data.polygons)
 
 
-for o in list(bpy.data.objects):
-    if o.type == 'MESH' and tris(o) > 4500:
-        md = o.modifiers.new('dec', 'DECIMATE'); md.ratio = max(0.3, 2600 / tris(o))
-        with bpy.context.temp_override(object=o, active_object=o):
-            bpy.ops.object.modifier_apply(modifier='dec')
+if not TWINMOTION:
+    for o in list(bpy.data.objects):
+        if o.type == 'MESH' and tris(o) > 4500:
+            md = o.modifiers.new('dec', 'DECIMATE'); md.ratio = max(0.3, 2600 / tris(o))
+            with bpy.context.temp_override(object=o, active_object=o):
+                bpy.ops.object.modifier_apply(modifier='dec')
 
 # ---------------------------------------------------------------- separar cielos rasos de los acabados
 CIELOS = ('w_cielo', 'w_cielo_reticula')
@@ -285,7 +288,7 @@ def unir(grupos, coleccion):
 
 
 completo = unir(agrupar(), 'web')
-exterior = unir(agrupar(INTERIOR), 'web_exterior')
+exterior = [] if TWINMOTION else unir(agrupar(INTERIOR), 'web_exterior')
 
 # solo quedan los modelos unidos
 for o in list(bpy.data.objects):
@@ -295,13 +298,17 @@ for o in completo + exterior:
     del o['_web']
 
 
-def exportar(objs, ruta):
+def exportar(objs, ruta, draco=True):
     for o in bpy.data.objects:
         o.select_set(o in objs)
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     kw = dict(filepath=ruta, export_format='GLB', export_apply=True, export_extras=True, export_yup=True,
               export_image_format='AUTO', export_materials='EXPORT', export_normals=True, export_tangents=False,
               export_cameras=False, export_lights=False, export_animations=False, use_selection=True)
+    if not draco:
+        bpy.ops.export_scene.gltf(**kw, export_draco_mesh_compression_enable=False)
+        print('GLB (sin decimate/draco)', ruta, round(os.path.getsize(ruta) / 1e6, 2), 'MB', flush=True)
+        return
     try:
         bpy.ops.export_scene.gltf(**kw, export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6)
     except Exception as e:
@@ -320,6 +327,11 @@ def exportar(objs, ruta):
             os.remove(tmp)
     print('GLB', ruta, round(os.path.getsize(ruta) / 1e6, 2), 'MB', flush=True)
 
+
+if TWINMOTION:
+    out_tm = os.path.join(ROOT, 'build', 'twinmotion', 'residencia_twinmotion.glb')
+    exportar(completo, out_tm, draco=False)
+    os._exit(0)
 
 exportar(completo, OUT_GLB)
 exportar(exterior, OUT_GLB.replace('residencia.glb', 'residencia-exterior.glb'))

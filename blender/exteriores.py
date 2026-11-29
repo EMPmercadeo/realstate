@@ -64,22 +64,28 @@ def tramo(m, p, q, ancho, z0, z1, mat, off=0.0):
         m.caja(0, off - ancho / 2, z0, L, off + ancho / 2, z1, mat)
 
 
-def baranda_tubo(m, p, q, alto=0.92, paso=1.6, mat='metal_negro', base=True, z0=0.0):
-    """Baranda de tubo cuadrado: postes (con dado de concreto si base) y dos pasamanos (0,45 m y arriba),
-    apoyada a la altura z0 (p. ej. sobre un murete)."""
+def baranda_tubo(m, p, q, alto=0.92, paso=1.4, mat='metal_negro', base=True, z0=0.0, medio=0.48):
+    """Baranda tubular metálica: bases cilíndricas de concreto (si base), postes cilíndricos,
+    pasamanos superior y travesaño intermedio, apoyada a la altura z0 (p. ej. sobre un murete)."""
     p, q = Vector((p[0], p[1], 0)), Vector((q[0], q[1], 0))
     d = q - p
     L = d.length
+    if L < 1e-4:
+        return
     g = math.degrees(math.atan2(d.y, d.x))
     n = max(1, round(L / paso))
     with m.at(p.x, p.y, z0, g=g):
         for i in range(n + 1):
             u = L * i / n
-            m.caja(u - 0.025, -0.025, 0.0, u + 0.025, 0.025, alto, mat)
             if base:
-                m.cil(u, 0, 0.0, 0.10, 0.075, 'concreto_claro', segs=10)
-        for z in (min(0.45, alto * 0.5), alto - 0.04):
-            m.caja(0, -0.025, z, L, 0.025, z + 0.045, mat)
+                m.cil(u, 0, 0.0, 0.14, 0.075, 'concreto_claro', segs=12)
+            m.cil(u, 0, 0.12 if base else 0.0, alto, 0.022, mat, segs=10)
+        z_med = min(medio, alto * 0.55) if medio else alto * 0.5
+        m.tubo((0, 0, alto), (L, 0, alto), 0.024, mat, segs=10)
+        m.tubo((0, 0, z_med), (L, 0, z_med), 0.017, mat, segs=10)
+        for u in (0.0, L):
+            m.esfera(u, 0, alto, 0.024, mat, seg=8)
+            m.esfera(u, 0, z_med, 0.017, mat, seg=8)
 
 
 def camino_baldosa(m, p, q, ancho=1.25, paso_franja=0.62):
@@ -97,25 +103,53 @@ def camino_baldosa(m, p, q, ancho=1.25, paso_franja=0.62):
 
 
 def rampa(m, p, q, ancho=1.3, muro=0.42):
-    """Rampa de concreto con murete gris a cada lado y baranda negra encima del murete."""
+    """Rampa de concreto con juntas de expansión, muretes grises con tapa de concreto claro
+    y baranda tubular metálica negra encima de cada murete (foto 20261031_113831.jpg)."""
     tramo(m, p, q, ancho, 0.0, 0.06, 'concreto_rampa')
+    pp, qq = Vector((p[0], p[1], 0)), Vector((q[0], q[1], 0))
+    d_vec = qq - pp
+    L = d_vec.length
+    g = math.degrees(math.atan2(d_vec.y, d_vec.x))
+    with m.at(pp.x, pp.y, 0, g=g):
+        u = 1.2
+        while u < L - 0.25:
+            m.caja(u - 0.009, -ancho / 2 + 0.015, 0.058, u + 0.009, ancho / 2 - 0.015, 0.062, 'junta_concreto')
+            u += 1.2
+    d = d_vec.normalized()
     for s in (-1, 1):
         off = s * (ancho / 2 + 0.075)
-        tramo(m, p, q, 0.15, 0.0, muro, 'murete_gris', off=off)
-        pp = Vector((p[0], p[1], 0)); qq = Vector((q[0], q[1], 0))
-        d = (qq - pp).normalized(); n = Vector((-d.y, d.x, 0)) * (off + s * 0.12)
-        baranda_tubo(m, pp + n, qq + n)
+        tramo(m, p, q, 0.15, 0.0, muro - 0.035, 'murete_gris', off=off)
+        with m.at(pp.x, pp.y, 0, g=g):
+            m.caja(-0.02, off - 0.095, muro - 0.035, L + 0.02, off + 0.095, muro, 'concreto_claro')
+        n = Vector((-d.y, d.x, 0)) * off
+        baranda_tubo(m, pp + n, qq + n, alto=0.92, paso=1.4, mat='metal_negro', base=True, z0=muro, medio=0.48)
 
 
 def descanso(m, x0, y0, x1, y1, simbolo=True):
-    """Descanso pintado de azul (símbolo de accesibilidad en blanco)."""
-    m.caja(x0, y0, 0.0, x1, y1, 0.065, 'azul_accesible')
+    """Losa base de concreto claro (z=0..0.060) con cuadro azul accesible por encima (z=0.060..0.072,
+    margen de 0.15 m), marco blanco (z=0.072..0.076, ancho 0.05 m) y símbolo accesible (z=0.076..0.080)."""
+    mg, mf = 0.15, 0.05
+    # Losa base de concreto claro (z=0..0.060)
+    m.caja(x0, y0, 0.0, x1, y1, 0.060, 'concreto_claro')
+    # Cuadro azul accesible por encima (z=0.060..0.072), cero caras coplanares
+    ix0, iy0, ix1, iy1 = x0 + mg, y0 + mg, x1 - mg, y1 - mg
+    bx0, by0, bx1, by1 = ix0 + mf, iy0 + mf, ix1 - mf, iy1 - mf
+    m.caja(ix0, iy0, 0.060, ix1, iy1, 0.072, 'azul_accesible')
+    # Marco blanco de 0.05 m sobre el perímetro del cuadro azul (z=0.072..0.076)
+    m.caja(ix0, iy0, 0.072, ix1, by0, 0.076, 'blanco')
+    m.caja(ix0, by1, 0.072, ix1, iy1, 0.076, 'blanco')
+    m.caja(ix0, by0, 0.072, bx0, by1, 0.076, 'blanco')
+    m.caja(bx1, by0, 0.072, ix1, by1, 0.076, 'blanco')
     if simbolo:
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        m.toro(cx + 0.05, cy - 0.05, 0.066, 0.28, 0.025, 'blanco', seg=20, seg2=4)
-        m.cil(cx - 0.12, cy + 0.28, 0.065, 0.07, 0.07, 'blanco', segs=10)
-        m.caja(cx - 0.15, cy - 0.05, 0.065, cx - 0.09, cy + 0.2, 0.07, 'blanco')
-        m.caja(cx - 0.15, cy - 0.05, 0.065, cx + 0.18, cy + 0.01, 0.07, 'blanco')
+        m.toro(cx - 0.03, cy - 0.08, 0.078, 0.22, 0.014, 'blanco', seg=20, seg2=6)
+        m.cil(cx - 0.08, cy + 0.29, 0.076, 0.080, 0.075, 'blanco', segs=12)
+        m.caja(cx - 0.11, cy + 0.01, 0.076, cx - 0.05, cy + 0.20, 0.080, 'blanco')
+        m.caja(cx - 0.11, cy - 0.01, 0.076, cx + 0.14, cy + 0.05, 0.080, 'blanco')
+        m.caja(cx - 0.07, cy + 0.12, 0.076, cx + 0.10, cy + 0.17, 0.080, 'blanco')
+        with m.at(cx + 0.12, cy + 0.02, 0, g=-18):
+            m.caja(-0.028, -0.22, 0.076, 0.028, 0.02, 0.080, 'blanco')
+        m.caja(cx + 0.15, cy - 0.20, 0.076, cx + 0.25, cy - 0.15, 0.080, 'blanco')
 
 
 def panel_curvo(m, p, q, grueso, alto_ext, alto_min, mat, remate='teja', n=12):
@@ -144,18 +178,22 @@ def muro_bloques(m, p, q, alto=2.1, grueso=0.15, paso=3.0):
         m.cc(c.x, c.y, 0.0, 0.25, 0.25, alto + 0.05, 'bloque')
 
 
-def muro(m, p, q, alto=1.55, grueso=0.18, mat='amarillo_muro', pilares=3.0, mat_pilar=None, bola=True):
-    """Muro con pilares cada `pilares` m y bola blanca (como los del lote)."""
-    tramo(m, p, q, grueso, 0.0, alto, mat)
+def muro(m, p, q, alto=1.55, grueso=0.18, mat='amarillo_muro', pilares=3.0, mat_pilar=None, bola=True, remate='blanco'):
+    """Muro con zócalo, albardilla superior, pilares cada `pilares` m y bola blanca (como los del lote)."""
+    tramo(m, p, q, grueso + 0.05, 0.0, 0.14, 'murete_gris')
+    tramo(m, p, q, grueso, 0.14, alto, mat)
+    tramo(m, p, q, grueso + 0.06, alto, alto + 0.045, remate)
     pp = Vector((p[0], p[1], 0)); qq = Vector((q[0], q[1], 0))
     L = (qq - pp).length
     n = max(1, round(L / pilares))
     for i in range(n + 1):
         c = pp + (qq - pp) * (i / n)
-        m.cc(c.x, c.y, 0.0, 0.40, 0.40, alto + 0.35, mat_pilar or mat)
+        m.cc(c.x, c.y, 0.0, 0.44, 0.44, 0.14, 'murete_gris')
+        m.cc(c.x, c.y, 0.14, 0.40, 0.40, alto + 0.21, mat_pilar or mat)
         m.cc(c.x, c.y, alto + 0.35, 0.48, 0.48, 0.07, 'blanco')
         if bola:
-            m.esfera(c.x, c.y, alto + 0.58, 0.15, 'blanco', seg=10)
+            m.cil(c.x, c.y, alto + 0.42, alto + 0.46, 0.065, 'blanco', segs=12)
+            m.esfera(c.x, c.y, alto + 0.59, 0.15, 'blanco', seg=12)
 
 
 def porton_negro(m, p, q, alto=1.8, arco=0.0, celosia=False, paso=0.12):
@@ -222,64 +260,268 @@ def quiosco(m, cx, cy, g=0.0):
         m.caja(-W / 2 - 0.13, -D / 2 - 0.13, H - 0.1, W / 2 + 0.13, -D / 2 - 0.1, H + 0.12, 'verde_borde')
 
 
+def vaso_hueco(m, cx, cy, z0, z1, r_int, r_ext, mat, segs=32):
+    """Anillo cilíndrico hueco (pared de tina/vaso) con normales consistentes."""
+    bot_ext, top_ext, bot_int, top_int = [], [], [], []
+    for i in range(segs):
+        a = 2 * math.pi * i / segs
+        ca, sa = math.cos(a), math.sin(a)
+        bot_ext.append(m.bm.verts.new((cx + r_ext * ca, cy + r_ext * sa, z0)))
+        top_ext.append(m.bm.verts.new((cx + r_ext * ca, cy + r_ext * sa, z1)))
+        bot_int.append(m.bm.verts.new((cx + r_int * ca, cy + r_int * sa, z0)))
+        top_int.append(m.bm.verts.new((cx + r_int * ca, cy + r_int * sa, z1)))
+    for i in range(segs):
+        j = (i + 1) % segs
+        m.bm.faces.new((bot_ext[i], bot_ext[j], top_ext[j], top_ext[i]))
+        m.bm.faces.new((top_int[i], top_int[j], bot_int[j], bot_int[i]))
+        m.bm.faces.new((top_ext[i], top_ext[j], top_int[j], top_int[i]))
+        m.bm.faces.new((bot_int[i], bot_int[j], bot_ext[j], bot_ext[i]))
+    m._fin(bot_ext + top_ext + bot_int + top_int, mat, suave_lados=True)
+
+
+def _rampa_cuña(m, x0, x1, y0, y1, z_top, z_bot, mat):
+    """Prisma trapezoidal sólido inclinado de (x0, z_top) a (x1, z_bot) con base en z=0."""
+    vs = [
+        m.bm.verts.new((x0, y0, 0.0)), m.bm.verts.new((x1, y0, 0.0)),
+        m.bm.verts.new((x1, y1, 0.0)), m.bm.verts.new((x0, y1, 0.0)),
+        m.bm.verts.new((x0, y0, z_top)), m.bm.verts.new((x1, y0, z_bot)),
+        m.bm.verts.new((x1, y1, z_bot)), m.bm.verts.new((x0, y1, z_top)),
+    ]
+    m.bm.faces.new((vs[3], vs[2], vs[1], vs[0]))
+    m.bm.faces.new((vs[4], vs[5], vs[6], vs[7]))
+    m.bm.faces.new((vs[0], vs[1], vs[5], vs[4]))
+    m.bm.faces.new((vs[1], vs[2], vs[6], vs[5]))
+    m.bm.faces.new((vs[2], vs[3], vs[7], vs[6]))
+    m.bm.faces.new((vs[3], vs[0], vs[4], vs[7]))
+    m._fin(vs, mat)
+
+
+def _silla_madera(m, x, y, z, g):
+    """Silla completa de madera (4 patas, travesaños, asiento biselado y respaldo con listones)."""
+    with m.at(x, y, z, g=g):
+        # 4 patas (las traseras continúan hasta el respaldo)
+        for sx in (-0.18, 0.18):
+            m.caja(sx - 0.02, 0.15, 0.0, sx + 0.02, 0.19, 0.43, 'madera_oscura')
+            m.caja(sx - 0.02, -0.19, 0.0, sx + 0.02, -0.15, 0.90, 'madera_oscura')
+        # travesaños bajo el asiento
+        for sy in (-0.17, 0.17):
+            m.caja(-0.18, sy - 0.015, 0.36, 0.18, sy + 0.015, 0.42, 'madera_oscura')
+        for sx in (-0.18, 0.18):
+            m.caja(sx - 0.015, -0.17, 0.36, sx + 0.015, 0.17, 0.42, 'madera_oscura')
+        # asiento
+        m.caja(-0.21, -0.20, 0.43, 0.21, 0.20, 0.465, 'madera_clara')
+        # respaldo (2 travesaños horizontales + 3 listones verticales)
+        m.caja(-0.18, -0.185, 0.56, 0.18, -0.155, 0.61, 'madera_clara')
+        m.caja(-0.19, -0.19, 0.83, 0.19, -0.15, 0.90, 'madera_clara')
+        for lx in (-0.09, 0.0, 0.09):
+            m.caja(lx - 0.018, -0.18, 0.465, lx + 0.018, -0.16, 0.84, 'madera_clara')
+
+
 def gazebo(m, cx, cy, r=2.1):
-    """PROPUESTA: gazebo octogonal de juegos de mesa con letrero "Área recreativa / juegos sociales"."""
+    """PROPUESTA: gazebo octogonal de juegos de mesa a detalle arquitectónico real."""
     with m.at(cx, cy, 0):
         verts8 = [(r * math.cos(R(22.5 + 45 * i)), r * math.sin(R(22.5 + 45 * i))) for i in range(8)]
-        m.cil(0, 0, 0.0, 0.15, r + 0.25, 'piso_terraza', segs=8)
-        for (x, y) in verts8:
-            m.cil(x * 0.93, y * 0.93, 0.15, 2.55, 0.08, 'madera_clara', segs=8)
-        m.cil(0, 0, 2.55, 2.75, r + 0.1, 'madera_clara', segs=8)
-        m.cil(0, 0, 2.75, 3.75, r + 0.55, 'teja', segs=8, r2=0.12)
-        m.cil(0, 0, 0.15, 0.85, 0.08, 'madera_oscura', segs=8)
-        m.cil(0, 0, 0.85, 0.9, 0.55, 'madera_clara', segs=16)                    # mesa de dominó
+        # Base octogonal escalonada (z=0..0.18) alineada con verts8
+        r_step = r + 0.38
+        r_main = r + 0.14
+        with m.at(0, 0, 0, g=22.5):
+            m.cil(0, 0, 0.0, 0.09, r_step, 'piso_terraza', segs=8)
+            m.cil(0, 0, 0.09, 0.18, r_main, 'piso_terraza', segs=8)
+        # Rampa accesible frente a la entrada (i == 6, dirección -45°) con pasamanos de madera
+        with m.at(0, 0, 0, g=-45.0):
+            x_top = r_main * math.cos(R(22.5))
+            x_bot = x_top + 1.80
+            _rampa_cuña(m, x_top - 0.05, x_bot, -0.62, 0.62, 0.18, 0.02, 'piso_terraza')
+            m.caja(x_bot, -0.65, 0.0, x_bot + 0.30, 0.65, 0.025, 'piso_terraza')
+            for sy in (-0.64, 0.64):
+                m.caja(x_top + 0.02, sy - 0.035, 0.16, x_top + 0.09, sy + 0.035, 1.04, 'madera_clara')
+                m.caja(x_bot - 0.12, sy - 0.035, 0.0, x_bot - 0.05, sy + 0.035, 0.88, 'madera_clara')
+                m.tubo((x_top + 0.055, sy, 1.02), (x_bot - 0.085, sy, 0.86), 0.028, 'madera_clara', segs=8)
+                m.tubo((x_top + 0.055, sy, 0.62), (x_bot - 0.085, sy, 0.46), 0.020, 'madera_clara', segs=8)
+        # 8 columnas de madera con zócalo de concreto (0.18..0.38) y ménsulas/riostras diagonales
+        cols = [(x * 0.93, y * 0.93) for (x, y) in verts8]
+        for i, (xc, yc) in enumerate(cols):
+            ang_c = 22.5 + 45 * i
+            with m.at(xc, yc, 0, g=ang_c):
+                m.cc(0, 0, 0.18, 0.22, 0.22, 0.18, 'concreto_claro')
+                m.cc(0, 0, 0.36, 0.25, 0.25, 0.025, 'concreto_claro')
+                m.cc(0, 0, 0.38, 0.145, 0.145, 2.20, 'madera_clara')
+        # Viga anular, ménsulas/riostras diagonales y baranda perimetral (7 lados cerrados)
+        for i in range(8):
+            (x0, y0), (x1, y1) = cols[i], cols[(i + 1) % 8]
+            dx, dy = x1 - x0, y1 - y0
+            L = math.hypot(dx, dy)
+            g = math.degrees(math.atan2(dy, dx))
+            with m.at(x0, y0, 0, g=g):
+                # viga anular superior
+                m.caja(0.0, -0.08, 2.54, L, 0.08, 2.72, 'madera_clara')
+                # ménsulas / riostras diagonales en ambos extremos de la viga
+                m.tubo((0.06, 0.0, 2.12), (0.48, 0.0, 2.55), 0.042, 'madera_clara', segs=6)
+                m.tubo((L - 0.06, 0.0, 2.12), (L - 0.48, 0.0, 2.55), 0.042, 'madera_clara', segs=6)
+                if i == 6:
+                    continue  # entrada abierta
+                # baranda perimetral de madera: pasamanos (z=0.92), travesaño (z=0.26), balaustres cada 0.22 m
+                m.caja(0.07, -0.042, 0.90, L - 0.07, 0.042, 0.95, 'madera_clara')
+                m.caja(0.07, -0.032, 0.24, L - 0.07, 0.032, 0.285, 'madera_clara')
+                u = 0.20
+                while u < L - 0.16:
+                    m.caja(u - 0.02, -0.02, 0.285, u + 0.02, 0.02, 0.90, 'madera_clara')
+                    u += 0.22
+        # Cubierta octogonal de teja con alero generoso, fascia de madera, 8 limatesas y pináculo
+        r_techo = r + 0.65
+        with m.at(0, 0, 0, g=22.5):
+            m.cil(0, 0, 2.66, 2.74, r_techo - 0.02, 'madera_clara', segs=8)       # fascia octogonal
+            m.cil(0, 0, 2.74, 3.88, r_techo, 'teja', segs=8, r2=0.14)             # cubierta de teja
+            m.cil(0, 0, 3.86, 3.96, 0.22, 'teja', segs=8, r2=0.16)                # corona superior
+            m.cil(0, 0, 3.96, 4.20, 0.085, 'madera_oscura', segs=10, r2=0.04)     # cuello pináculo
+            m.esfera(0, 0, 4.26, 0.085, 'teja', seg=10)                           # remate/pináculo
+        for (vx, vy) in verts8:
+            sc = r_techo / r
+            sa = 0.14 / r
+            m.tubo((vx * sc, vy * sc, 2.75), (vx * sa, vy * sa, 3.90), 0.062, 'teja', segs=8)  # 8 limatesas
+        # Adentro: mesa octogonal de juegos + 4 sillas completas de madera
+        m.cil(0, 0, 0.18, 0.85, 0.08, 'madera_oscura', segs=8)
+        m.caja(-0.34, -0.05, 0.18, 0.34, 0.05, 0.24, 'madera_oscura')
+        m.caja(-0.05, -0.34, 0.18, 0.05, 0.34, 0.24, 'madera_oscura')
+        m.cil(0, 0, 0.85, 0.90, 0.60, 'madera_clara', segs=8)
+        m.cc(0, 0, 0.898, 0.38, 0.38, 0.008, 'madera_oscura')                     # tablero incrustado
         for i in range(4):
             a = R(45 + 90 * i)
-            m.cil(math.cos(a) * 0.95, math.sin(a) * 0.95, 0.15, 0.6, 0.2, 'madera_oscura', segs=10)
-        for i in range(8):                                                      # baranda baja entre postes
-            (x0, y0), (x1, y1) = verts8[i], verts8[(i + 1) % 8]
-            if i == 6:
-                continue                                                        # entrada
-            m.tubo((x0 * 0.93, y0 * 0.93, 0.85), (x1 * 0.93, y1 * 0.93, 0.85), 0.03, 'madera_clara', segs=6)
-        x0, y0 = verts8[6][0] * 0.93, verts8[6][1] * 0.93
-        x1, y1 = verts8[7][0] * 0.93, verts8[7][1] * 0.93
+            _silla_madera(m, math.cos(a) * 0.96, math.sin(a) * 0.96, 0.18, math.degrees(a) + 90.0)
+        # Letrero enmarcado en letrero_verde con marco de madera sobre la entrada (i == 6)
+        x0, y0 = cols[6]
+        x1, y1 = cols[7]
         mx, my = (x0 + x1) / 2, (y0 + y1) / 2
         g = math.degrees(math.atan2(y1 - y0, x1 - x0))
-        with m.at(mx, my, 2.3, g=g):
-            m.caja(-0.75, -0.04, 0.0, 0.75, 0.0, 0.36, 'letrero_verde')
-            m.caja(-0.7, -0.045, 0.06, 0.7, -0.04, 0.3, 'blanco')
+        with m.at(mx, my, 2.16, g=g):
+            # marco perimetral de madera
+            m.caja(-0.72, -0.04, 0.0, 0.72, 0.04, 0.04, 'madera_oscura')
+            m.caja(-0.72, -0.04, 0.32, 0.72, 0.04, 0.36, 'madera_oscura')
+            m.caja(-0.72, -0.04, 0.04, -0.68, 0.04, 0.32, 'madera_oscura')
+            m.caja(0.68, -0.04, 0.04, 0.72, 0.04, 0.32, 'madera_oscura')
+            m.caja(-0.68, -0.028, 0.04, 0.68, 0.028, 0.32, 'letrero_verde')
+            m.caja(-0.60, -0.033, 0.09, 0.60, -0.028, 0.27, 'blanco')
 
 
-def tina(m, cx, cy):
-    """PROPUESTA: tina de hidroterapia (agua tibia en movimiento) sobre deck de madera con escalón y
-    pasamanos, donde estaba el palo de mango."""
+def _pasamanos_curvo_tina(m, sx):
+    """Pasamanos doble curvo de acero inoxidable para la tina de hidroterapia."""
+    pts_sup = [
+        (sx, -2.14, 0.14),
+        (sx, -2.14, 0.85),
+        (sx, -2.06, 1.05),
+        (sx, -1.86, 1.18),
+        (sx, -1.58, 1.24),
+        (sx, -1.32, 1.18),
+        (sx, -1.18, 0.98),
+        (sx, -1.14, 0.72),
+    ]
+    pts_inf = [
+        (sx, -1.96, 0.28),
+        (sx, -1.96, 0.74),
+        (sx, -1.86, 0.90),
+        (sx, -1.62, 0.96),
+        (sx, -1.36, 0.90),
+        (sx, -1.24, 0.74),
+        (sx, -1.22, 0.48),
+    ]
+    for pts, rad in ((pts_sup, 0.022), (pts_inf, 0.017)):
+        m.cil(pts[0][0], pts[0][1], pts[0][2], pts[0][2] + 0.02, 0.05, 'acero', segs=10)
+        for p, q in zip(pts[:-1], pts[1:]):
+            m.tubo(p, q, rad, 'acero', segs=8)
+            m.esfera(q[0], q[1], q[2], rad, 'acero', seg=6)
+
+
+def tina(m, cx, cy, m_macetas=None):
+    """PROPUESTA: tina de hidroterapia sobre deck de tablones (z=0..0.28) con vaso hueco de piedra
+    emergiendo por encima (z=0.28..0.72), lámina de agua visible en z=0.63, dos escalones con
+    doble pasamanos curvo de acero y 4 macetas con hojas 3D."""
     with m.at(cx, cy, 0):
-        m.caja(-1.6, -1.6, 0.0, 1.6, 1.6, 0.45, 'madera_deck')
-        m.cil(0, 0, 0.0, 0.47, 1.12, 'piedra_clara', segs=32)
-        m.cil(0, 0, 0.05, 0.42, 0.98, 'agua', segs=32)
-        m.toro(0, 0, 0.47, 1.05, 0.06, 'piedra_clara', seg=32, seg2=6)
-        m.caja(-0.7, -2.05, 0.0, 0.7, -1.6, 0.22, 'madera_deck')
-        for s in (-1, 1):
-            m.tubo((s * 0.45, -2.0, 0.22), (s * 0.45, -2.0, 1.1), 0.025, 'acero', segs=8)
-            m.tubo((s * 0.45, -2.0, 1.1), (s * 0.45, -1.4, 1.35), 0.025, 'acero', segs=8)
-            m.tubo((s * 0.45, -1.4, 1.35), (s * 0.45, -1.15, 0.47), 0.025, 'acero', segs=8)
-        for (x, y) in ((-1.35, 1.35), (1.35, 1.35)):
-            m.cil(x, y, 0.45, 0.85, 0.22, 'maceta_terracota', segs=12)
+        # Sub-base y deck de tablones con ranuras sutiles (z=0..0.28)
+        m.caja(-1.58, -1.58, 0.0, 1.58, 1.58, 0.23, 'madera_oscura')
+        n_tab = 18
+        ancho_slot = 3.24 / n_tab
+        for i in range(n_tab):
+            y0 = -1.62 + i * ancho_slot + 0.008
+            y1 = -1.62 + (i + 1) * ancho_slot - 0.008
+            m.caja(-1.62, y0, 0.23, 1.62, y1, 0.28, 'madera_deck')
+        # Vaso circular hueco de piedra clara emergiendo encima del deck (r_ext=1.22, z=0.28..0.72)
+        m.cil(0, 0, 0.28, 0.34, 1.07, 'piedra_clara', segs=32)                 # fondo del vaso
+        vaso_hueco(m, 0, 0, 0.34, 0.48, 0.76, 1.06, 'piedra_clara', segs=24)    # banca interior hundida
+        vaso_hueco(m, 0, 0, 0.28, 0.72, 1.06, 1.22, 'piedra_clara', segs=32)    # pared del vaso (abierta arriba)
+        m.toro(0, 0, 0.72, 1.14, 0.085, 'piedra_clara', seg=32, seg2=8)         # coping toroidal
+        # Lámina de agua claramente visible en z=0.63 (encima del deck z=0.28!)
+        m.cil(0, 0, 0.34, 0.63, 1.055, 'agua', segs=32)
+        # Boquillas de hidromasaje en la pared interior
+        for i in range(6):
+            a = R(30 + 60 * i)
+            m.cil(math.cos(a) * 1.045, math.sin(a) * 1.045, 0.52, 0.56, 0.025, 'acero', segs=8)
+        # Dos escalones firmes de piedra/madera al frente (z=0.14 y z=0.28) + peldaño de apoyo (z=0.48)
+        m.caja(-0.68, -2.30, 0.0, 0.68, -1.96, 0.10, 'piedra_clara')
+        m.caja(-0.68, -2.30, 0.10, 0.68, -1.96, 0.14, 'madera_deck')
+        m.caja(-0.68, -1.96, 0.0, 0.68, -1.62, 0.24, 'piedra_clara')
+        m.caja(-0.68, -1.96, 0.24, 0.68, -1.62, 0.28, 'madera_deck')
+        m.caja(-0.56, -1.46, 0.28, 0.56, -1.18, 0.44, 'piedra_clara')
+        m.caja(-0.56, -1.46, 0.44, 0.56, -1.18, 0.48, 'madera_deck')
+        # Doble pasamanos curvo de acero inoxidable
+        for sx in (-0.48, 0.48):
+            _pasamanos_curvo_tina(m, sx)
+    # 4 macetas terracota en las esquinas con hojas 3D reales
+    mm = m_macetas if m_macetas is not None else m
+    with mm.at(cx, cy, 0):
+        rnd = random.Random(23)
+        for (x, y) in ((-1.34, -1.34), (1.34, -1.34), (-1.34, 1.34), (1.34, 1.34)):
+            mm.cil(x, y, 0.28, 0.64, 0.15, 'maceta_terracota', segs=12, r2=0.22)
+            mm.toro(x, y, 0.64, 0.215, 0.025, 'maceta_terracota', seg=12, seg2=6)
+            mm.cil(x, y, 0.58, 0.62, 0.19, 'tierra_surco', segs=12)
+            for k in range(7):
+                a = 2 * math.pi * k / 7 + rnd.uniform(-0.2, 0.2)
+                d = Vector((math.cos(a), math.sin(a), rnd.uniform(0.55, 0.95)))
+                mat_h = 'croton_verde' if k % 2 else 'hoja_hortaliza'
+                mm.hoja((x, y, 0.62), d, rnd.uniform(0.28, 0.40), rnd.uniform(0.11, 0.16), mat_h, curva=0.35)
 
 
-def huerto(m, x0, y0, x1, y1, n=4):
-    """PROPUESTA: huerto de `n` surcos con cerca de malla y postes (de la oficinita a la esquina)."""
-    L = x1 - x0
+def huerto_cama_plantas(m, bx0, bx1, yc, rnd):
+    """Rosetas de hojas 3D reales (abanico de 5-6 hojas por planta) en una cama del huerto."""
+    for ry in (-0.18, 0.18):
+        u = bx0 + 0.32
+        while u < bx1 - 0.28:
+            px = u + rnd.uniform(-0.04, 0.04)
+            py = yc + ry + rnd.uniform(-0.04, 0.04)
+            nh = rnd.randint(5, 6)
+            base_a = rnd.uniform(0, 2 * math.pi)
+            for k in range(nh):
+                a = base_a + 2 * math.pi * k / nh + rnd.uniform(-0.2, 0.2)
+                d = Vector((math.cos(a), math.sin(a), rnd.uniform(0.45, 0.85)))
+                mat_h = 'hoja_hortaliza' if (k + int(u * 3)) % 3 else 'croton_verde'
+                m.hoja((px, py, 0.33), d, rnd.uniform(0.20, 0.30), rnd.uniform(0.09, 0.14), mat_h, curva=0.4)
+            u += 0.52
+
+
+def huerto(m, x0, y0, x1, y1, n=4, m_plantas=None):
+    """PROPUESTA: huerto de `n` camas elevadas con marcos de tablones de madera (z=0..0.38),
+    postes en las esquinas, tierra oscura interior (z=0..0.33), rosetas de hojas 3D y cerca de malla."""
     sep = (y1 - y0) / n
     rnd = random.Random(11)
     for i in range(n):
         yc = y0 + sep * (i + 0.5)
-        m.caja(x0 + 0.6, yc - 0.35, 0.0, x1 - 0.6, yc + 0.35, 0.22, 'tierra_surco')
-        u = x0 + 0.9
-        while u < x1 - 0.8:
-            h = 0.25 + rnd.random() * 0.25
-            m.esfera(u, yc + rnd.uniform(-0.12, 0.12), 0.22 + h / 2, h * 0.55, 'hoja_hortaliza', seg=8, esc=(1, 1, 0.8))
-            u += 0.45
+        bx0, bx1 = x0 + 0.55, x1 - 0.55
+        by0, by1 = yc - 0.45, yc + 0.45
+        # Marcos de tablones de madera (3 hiladas, z=0..0.38)
+        for z0, z1 in ((0.0, 0.12), (0.125, 0.245), (0.25, 0.38)):
+            m.caja(bx0, by0, z0, bx1, by0 + 0.045, z1, 'madera_oscura')
+            m.caja(bx0, by1 - 0.045, z0, bx1, by1, z1, 'madera_oscura')
+            m.caja(bx0, by0 + 0.045, z0, bx0 + 0.045, by1 - 0.045, z1, 'madera_oscura')
+            m.caja(bx1 - 0.045, by0 + 0.045, z0, bx1, by1 - 0.045, z1, 'madera_oscura')
+        # Postes en las 4 esquinas y refuerzos intermedios de cada cama
+        xm = (bx0 + bx1) / 2
+        for px, py in ((bx0 + 0.03, by0 + 0.03), (bx1 - 0.03, by0 + 0.03),
+                       (bx1 - 0.03, by1 - 0.03), (bx0 + 0.03, by1 - 0.03),
+                       (xm, by0 + 0.03), (xm, by1 - 0.03)):
+            m.cc(px, py, 0.0, 0.085, 0.085, 0.42, 'madera_oscura')
+        # Tierra oscura interior (z=0..0.33)
+        m.caja(bx0 + 0.045, by0 + 0.045, 0.0, bx1 - 0.045, by1 - 0.045, 0.33, 'tierra_surco')
+        mp = m_plantas[i] if m_plantas is not None else m
+        huerto_cama_plantas(mp, bx0, bx1, yc, rnd)
     for (p, q) in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0 + 1.6))):
         pp, qq = Vector((p[0], p[1], 0)), Vector((q[0], q[1], 0))
         Ls = (qq - pp).length
@@ -288,6 +530,33 @@ def huerto(m, x0, y0, x1, y1, n=4):
             c = pp + (qq - pp) * (j / k)
             m.cil(c.x, c.y, 0.0, 1.25, 0.045, 'madera_oscura', segs=6)
         tramo(m, (pp.x, pp.y), (qq.x, qq.y), 0.01, 0.1, 1.15, 'malla_cerca')
+
+
+def borde_piedras_rio(m_list, anillos, paso=0.30):
+    """Borde orgánico de piedras de río (piedritas) junto al perímetro del parqueo de grava."""
+    rnd = random.Random(42)
+    mats = ('piedritas', 'piedra_clara', 'murete_gris')
+    cnt = 0
+    for pts in anillos:
+        n = len(pts)
+        for i in range(n):
+            p = Vector((pts[i][0], pts[i][1], 0))
+            q = Vector((pts[(i + 1) % n][0], pts[(i + 1) % n][1], 0))
+            d = q - p
+            L = d.length
+            if L < 0.3:
+                continue
+            g = math.degrees(math.atan2(d.y, d.x))
+            k = max(1, int(L / paso))
+            for j in range(k):
+                m = m_list[cnt % len(m_list)] if isinstance(m_list, (list, tuple)) else m_list
+                cnt += 1
+                u = (j + 0.5) * L / k + rnd.uniform(-0.04, 0.04)
+                off = rnd.uniform(-0.04, 0.05)
+                r = rnd.uniform(0.08, 0.125)
+                with m.at(p.x, p.y, 0, g=g):
+                    m.esfera(u, off, r * 0.35, r, rnd.choice(mats), seg=6,
+                             esc=(rnd.uniform(1.05, 1.35), rnd.uniform(0.8, 1.05), rnd.uniform(0.45, 0.6)))
 
 
 # ------------------------------------------------------------------ vegetación con geometría (para la web)
@@ -377,29 +646,47 @@ def construir(M, C):
     rnd = random.Random(31)
     objs = []
 
-    # ---- plazoleta al norte del gris (donde se estaciona junto a la galería) y descanso al pie de la rampa
+    # ---- plazoleta al norte del gris, caminos de baldosa y descansos accesibles
     m = F.malla()
     x0, y0 = P(-4.2, 1.6); x1, y1 = P(0.2, 13.0)
     m.caja(x0, y0, 0.0, x1, y1, 0.04, 'concreto_claro')
     descanso(m, *P(-4.6, 4.5), *P(-3.0, 6.0))
-    # ---- camino de baldosa paralelo al muro de la calle de tierra, hasta el portón del muro amarillo
     camino_baldosa(m, P(-4.2, 3.0), P(-19.2, 3.0))
     camino_baldosa(m, P(-12.8, 7.7), P(-12.8, 14.3), ancho=1.1)                    # a la oficinita
-    # ---- rampas con murete y baranda; descansos azules
-    rampa(m, P(-4.6, 5.25), P(-10.0, 5.25))
     descanso(m, *P(-11.5, 4.5), *P(-10.0, 7.7))
-    rampa(m, P(-11.5, 7.0), P(-17.2, 7.0))
     descanso(m, *P(-18.8, 3.6), *P(-17.2, 7.7))
-    # ---- muro amarillo con portón negro entre el jardín y el fondo de la casa (foto 113831)
+    objs.append(cerrar(m, 'ext_caminos_descansos', M, C))
+
+    # ---- rampas de concreto con muretes, remate claro, juntas de expansión y barandas tubulares
+    m = F.malla()
+    rampa(m, P(-4.6, 5.25), P(-10.0, 5.25))
+    rampa(m, P(-11.5, 7.0), P(-17.2, 7.0))
+    objs.append(cerrar(m, 'ext_rampas', M, C))
+
+    # ---- muro amarillo central (y_este = 19.34 intacto) con su portón negro abierto (foto 113831)
+    m = F.malla()
     muro(m, P(-19.6, -0.6), P(-19.6, 2.3), alto=1.5)
     muro(m, P(-19.6, 3.8), P(-19.6, 19.34), alto=1.5)  # lindero este en x=-19.6: y_lote=19.52, empotra limpio en muro de bloques
-    porton_negro(m, P(-19.6, 2.3), P(-19.6, 3.8), alto=1.55)
-    # ---- parqueo de grava al costado noroeste de la casa, junto a la caseta del carro y frente al portón nuevo de
-    # la calle de tierra (Ernesto, 01-11-2026: "va en la parte de al lado, no atrás"; fotos 114626, a9d743ec y
-    # patio-grava). Rectángulo en el marco de la casa recortado por el lote; del garaje a la línea del fondo.
-    for anillo in parqueo_casa():
-        m.prisma([P(*p) for p in anillo], 0.0, 0.035, 'grava')
-    objs.append(cerrar(m, 'ext_caminos_rampas', M, C))
+    p_bis = P(-19.6, 2.46)
+    p_fin = P(-19.6, 3.64)
+    tramo(m, P(-19.6, 2.3), P(-19.6, 3.8), 0.44, 0.0, 0.042, 'concreto_claro')    # umbral limpio de paso
+    L_hoja = math.hypot(p_fin[0] - p_bis[0], p_fin[1] - p_bis[1])
+    ang_abierto = R(80)
+    p_abierto = (p_bis[0] - L_hoja * math.sin(ang_abierto), p_bis[1] + L_hoja * math.cos(ang_abierto))
+    porton_negro(m, p_bis, p_abierto, alto=1.55)
+    objs.append(cerrar(m, 'ext_muro_porton', M, C))
+
+    # ---- parqueo de grava al costado noroeste de la casa + borde de piedras de río (piedritas)
+    anillos_parqueo = [[P(*p) for p in anillo] for anillo in parqueo_casa()]
+    m = F.malla()
+    for pts in anillos_parqueo:
+        m.prisma(pts, 0.0, 0.035, 'grava')
+    objs.append(cerrar(m, 'ext_parqueo_grava', M, C))
+
+    m_piedras = [F.malla() for _ in range(3)]
+    borde_piedras_rio(m_piedras, anillos_parqueo, paso=0.30)
+    for i, mp in enumerate(m_piedras):
+        objs.append(cerrar(mp, f'ext_piedras_rio_{i}', M, C))
 
     # ---- construcciones pequeñas existentes
     m = F.malla()
@@ -407,13 +694,24 @@ def construir(M, C):
     quiosco(m, *P(-8.6, -0.12), g=180.0)             # contra el muro de la calle de tierra
     objs.append(cerrar(m, 'ext_oficinita_quiosco', M, C))
 
-    # ---- propuesta (contexto del proyecto): gazebo, tina de hidroterapia y huerto
+    # ---- propuesta (contexto del proyecto): gazebo, tina de hidroterapia y huerto (en objetos separados <4500 tri)
     m = F.malla()
     gazebo(m, *P(-16.2, 13.2))                        # jardín del noreste, entre la oficinita y el patio
-    tina(m, *P(-12.2, 0.75))                          # donde estaba el mango (tocón al oeste del camino)
+    objs.append(cerrar(m, 'ext_gazebo', M, C))
+
+    m = F.malla()
+    m_macetas = F.malla()
+    tina(m, *P(-12.2, 0.75), m_macetas=m_macetas)     # donde estaba el mango (tocón al oeste del camino)
+    objs.append(cerrar(m, 'ext_tina', M, C))
+    objs.append(cerrar(m_macetas, 'ext_tina_macetas', M, C))
+
+    m = F.malla()
+    m_plantas = [F.malla() for _ in range(4)]
     hx0, hy0 = P(-10.6, 10.6); hx1, hy1 = P(-4.8, 17.6)
-    huerto(m, hx0, hy0, hx1, hy1, n=4)
-    objs.append(cerrar(m, 'ext_propuesta_gazebo_tina_huerto', M, C))
+    huerto(m, hx0, hy0, hx1, hy1, n=4, m_plantas=m_plantas)
+    objs.append(cerrar(m, 'ext_huerto_camas', M, C))
+    for i, mp in enumerate(m_plantas):
+        objs.append(cerrar(mp, f'ext_huerto_plantas_{i}', M, C))
 
     # ---- vegetación de las fotos: bananal, palmas fénix, crotos, tocón del mango
     m = F.malla()
@@ -466,6 +764,7 @@ def materiales(mat, neutro):
         banda_negra=neutro('banda_negra', 0.03, 0.8),
         concreto_rampa=neutro('concreto_rampa', (0.47, 0.47, 0.45), 0.9),
         concreto_claro=neutro('concreto_claro', (0.55, 0.55, 0.53), 0.9),
+        junta_concreto=neutro('junta_concreto', (0.28, 0.28, 0.27), 0.92),
         murete_gris=neutro('murete_gris', (0.50, 0.52, 0.53), 0.85),
         azul_accesible=neutro('azul_accesible', (0.02, 0.11, 0.55), 0.6),
         amarillo_muro=neutro('amarillo_muro', (0.70, 0.52, 0.07), 0.85),
@@ -474,6 +773,7 @@ def materiales(mat, neutro):
         rojo_interior=neutro('rojo_interior', (0.33, 0.04, 0.04), 0.8),
         verde_borde=neutro('verde_borde', (0.10, 0.30, 0.10), 0.7),
         grava=neutro('grava', (0.40, 0.39, 0.37), 0.95),
+        piedritas=neutro('piedritas', (0.46, 0.44, 0.40), 0.78),
         bloque=neutro('bloque', (0.50, 0.50, 0.48), 0.93),
         madera_deck=neutro('madera_deck', (0.30, 0.17, 0.08), 0.7),
         piedra_clara=neutro('piedra_clara', (0.62, 0.60, 0.55), 0.7),
