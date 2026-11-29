@@ -11,12 +11,12 @@ const hay = new Set(listarPublicos('fotos-despues', 'fotos-antes'));
 const hayRenders = new Set(listarPublicos('renders'));
 const hayHero060 = listarPublicos('hero/d').includes('/hero/d/060.webp');
 const imgRecorrido = hayRenders.has('/renders/ue-aerial.webp')
-  ? '/renders/ue-aerial.webp'
+  ? '/renders/ue-aerial.webp?v=20261129-3d2'
   : hayHero060
     ? '/hero/d/060.webp'
     : '/renders/aerea.jpg';
 const imgCampus = hayRenders.has('/renders/ue-gray-parking.webp')
-  ? '/renders/ue-gray-parking.webp'
+  ? '/renders/ue-gray-parking.webp?v=20261129-3d2'
   : null;
 
 // "Hoy · así quedará": fotografía real y propuesta de adecuación sobre el mismo encuadre

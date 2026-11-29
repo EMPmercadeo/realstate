@@ -229,7 +229,7 @@ export function iniciarVisor(container: HTMLElement, opts: OpcionesVisor = {}) {
   const barra = $('#carga');
   const pct = $('#carga-pct');
   const archivo = RES ? (CINE ? 'residencia-exterior' : 'residencia') : (CINE ? 'exterior' : 'escena');
-  loader.load(`${base}modelo/${archivo}.glb`, (gltf) => {
+  loader.load(`${base}modelo/${archivo}.glb?v=20261129-3d2`, (gltf) => {
     gltf.scene.traverse((o: any) => {
       if (o.isMesh) {
         o.castShadow = true; o.receiveShadow = true;

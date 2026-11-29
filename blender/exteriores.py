@@ -665,7 +665,7 @@ def construir(M, C):
 
     # ---- muro amarillo central (y_este = 19.34 intacto) con su portón negro abierto (foto 113831)
     m = F.malla()
-    muro(m, P(-19.6, -0.6), P(-19.6, 2.3), alto=1.5)
+    muro(m, P(-19.6, -0.84), P(-19.6, 2.3), alto=1.5)
     muro(m, P(-19.6, 3.8), P(-19.6, 19.34), alto=1.5)  # lindero este en x=-19.6: y_lote=19.52, empotra limpio en muro de bloques
     p_bis = P(-19.6, 2.46)
     p_fin = P(-19.6, 3.64)

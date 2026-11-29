@@ -167,7 +167,7 @@ def tris(o):
 
 if not TWINMOTION:
     for o in list(bpy.data.objects):
-        if o.type == 'MESH' and tris(o) > 4500:
+        if o.type == 'MESH' and not o.name.startswith(('ext_', 'cerca_', 'pilar_', 'porton_')) and tris(o) > 4500:
             md = o.modifiers.new('dec', 'DECIMATE'); md.ratio = max(0.3, 2600 / tris(o))
             with bpy.context.temp_override(object=o, active_object=o):
                 bpy.ops.object.modifier_apply(modifier='dec')
